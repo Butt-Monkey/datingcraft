@@ -6,7 +6,7 @@
   var RELAY = 'https://functions.yandexcloud.net/d4e06f6ljufv9mbn9qth';
   /* Fallback for VPN users (Yandex drops many VPN addresses): Cloudflare Worker relay/dc-worker
      forwards to the same function and returns its real answer with CORS. */
-  var FALLBACK = '';
+  var FALLBACK = 'https://datingcraft-apply.jeffreyepsteinkin.workers.dev';
   var ERR = { nickname: 'Сервер не принял ник: только латиница, цифры и _', age: 'Сервер не принял возраст',
               callname: 'Выбери, что ищешь', rate: 'Слишком много заявок подряд. Попробуй минут через 10', json: 'Заявка дошла в странном виде' };
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
