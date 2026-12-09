@@ -3,32 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Заявка · DATING CRAFT</title>
+<title>Заявка · Dating Craft</title>
+<meta name="description" content="Заявка в мир выживания Dating Craft. Пара минут, ответ придёт в Discord.">
 <meta name="theme-color" content="#110c0e">
 <link rel="icon" href="assets/mc/heart_full.png" type="image/png">
+<link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="apply-page">
 <header class="top solid">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="DATING CRAFT, на главную"><img class="px" src="assets/mc/heart_full.png" width="18" height="18" alt="">DATING CRAFT</a>
+    <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart_full.png" width="18" height="18" alt="">DATING CRAFT</a>
     <a class="btn btn-line btn-sm" href="./">На главную</a>
   </div>
 </header>
-<main>
-<section class="hero">
+
+<main class="apply">
   <div class="tex" aria-hidden="true"></div>
-  <div class="wrap hero-in">
-    <div class="label in-1">Заявка в мир</div>
-    <h1 class="in-2" style="font-size:clamp(44px,7vw,96px)">Заявки откроются<br><span class="pink">совсем скоро.</span></h1>
-    <p class="lead in-3">Форму доделываем. Старт объявим в Discord первым делом, заходи заранее, чтобы не пропустить.</p>
-    <div class="cta in-4">
-      <a class="btn btn-main" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Зайти в Discord <span class="arr">↗</span></a>
-      <a class="btn btn-line" href="./">На главную</a>
-    </div>
+  <div class="wrap narrow">
+
+    <!-- form -->
+    <form id="apply" novalidate>
+      <div class="label in-1">Заявка в мир выживания</div>
+      <h1 class="in-2">Расскажи<br><span class="pink">о себе.</span></h1>
+      <p class="lead in-3">Пара минут. Модераторы читают каждую заявку, ответ придёт в Discord. Спавн открыт и без неё.</p>
+
+      <div class="fields in-4">
+        <div class="f">
+          <label for="nick">Ник в Minecraft</label>
+          <input id="nick" name="nick" autocomplete="nickname" spellcheck="false" autocapitalize="off" maxlength="16" placeholder="Например, mirra_" required>
+          <div class="err" data-for="nick"></div>
+        </div>
+        <div class="f">
+          <label for="discord">Discord</label>
+          <input id="discord" name="discord" spellcheck="false" autocapitalize="off" maxlength="40" placeholder="Имя пользователя" required>
+          <div class="note">Туда придёт ответ. Нет Discord? <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Зайди на наш сервер</a>, это займёт минуту.</div>
+          <div class="err" data-for="discord"></div>
+        </div>
+        <div class="f f-age">
+          <label for="age">Возраст</label>
+          <input id="age" name="age" inputmode="numeric" maxlength="2" placeholder="16" required>
+          <div class="err" data-for="age"></div>
+        </div>
+        <fieldset class="f">
+          <legend>Что ищешь</legend>
+          <div class="chips" role="group" aria-label="Что ищешь">
+            <label><input type="checkbox" name="want" value="Друзей"><span>Друзей</span></label>
+            <label><input type="checkbox" name="want" value="Компанию"><span>Компанию</span></label>
+            <label><input type="checkbox" name="want" value="Любовь"><span>Любовь</span></label>
+            <label><input type="checkbox" name="want" value="Уже в паре"><span>Уже в паре</span></label>
+            <label><input type="checkbox" name="want" value="Просто играть"><span>Просто играть</span></label>
+          </div>
+          <div class="err" data-for="want"></div>
+        </fieldset>
+        <div class="f">
+          <label for="about">Пара слов о себе</label>
+          <textarea id="about" name="about" rows="4" maxlength="600" placeholder="Чем увлекаешься, во что любишь играть, каким видишь свой вечер на сервере"></textarea>
+          <div class="count"><span id="aboutN">0</span> / 600</div>
+          <div class="err" data-for="about"></div>
+        </div>
+        <div class="f">
+          <label for="from">Откуда узнал <span class="opt">необязательно</span></label>
+          <input id="from" name="from" maxlength="80" placeholder="Друг, TikTok, Telegram…">
+        </div>
+        <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+
+      <div class="send in-4">
+        <button class="btn btn-main" type="submit" id="go"><span class="t">Отправить заявку</span><span class="spin" aria-hidden="true"></span></button>
+        <p class="fine">Отправляя заявку, соглашаешься с <a href="./#rules">правилами</a>.</p>
+        <div class="ferr" role="alert" hidden></div>
+      </div>
+    </form>
+
+    <!-- success -->
+    <section class="done" id="done" hidden tabindex="-1">
+      <img class="px heart" src="assets/mc/heart_full.png" width="54" height="54" alt="">
+      <div class="label">Заявка отправлена</div>
+      <h1>Ждём тебя,<br><span class="pink" id="doneNick">друг.</span></h1>
+      <p class="lead">Модераторы ответят в Discord, обычно в течение дня. А пока спавн уже открыт.</p>
+      <ol class="next">
+        <li><span class="n">1</span><div><b>Зайди в Discord</b><small>Без него ответ не дойдёт</small></div><a class="btn btn-main btn-sm" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord ↗</a></li>
+        <li><span class="n">2</span><div><b>Заходи на спавн</b><small>Java 1.21.11 или новее</small></div><button class="btn btn-line btn-sm" data-copy="91.122.60.124">91.122.60.124</button></li>
+      </ol>
+    </section>
   </div>
-</section>
 </main>
-<script>addEventListener('scroll',function(){},{passive:true})</script>
+
+<div class="toast" role="status" aria-live="polite">Адрес скопирован</div>
+<script src="assets/apply.js"></script>
 </body>
 </html>
