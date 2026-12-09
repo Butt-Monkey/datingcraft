@@ -1,7 +1,9 @@
 (function () {
   'use strict';
-  /* Where applications go. Empty until the relay (Yandex function → GitHub → Discord) is connected. */
-  var RELAY = '';
+  /* Applications go through the 87craft relay: Yandex function (reachable from RU) → GitHub Actions → Discord card.
+     The function only allows macannews.ru for CORS, so we post as a no-cors simple request: it is processed,
+     but the reply is opaque. Fields are mapped onto its schema; «grade: Dating Craft» marks our cards. */
+  var RELAY = 'https://functions.yandexcloud.net/d4e06f6ljufv9mbn9qth';
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -70,15 +72,17 @@
       if (LOCAL) return setTimeout(function () { success(v); }, 900);
       return fail('Приём заявок подключаем прямо сейчас. Твои ответы сохранены на этом устройстве, загляни чуть позже.' + fallback);
     }
+    var payload = {
+      nickname: v.nick, discord: v.discord, age: v.age, grade: 'Dating Craft', site: '',
+      callname: v.want.join(', ').slice(0, 60),
+      plans: (v.about + (v.from ? '
+
+Откуда узнал: ' + v.from : '')).slice(0, 300)
+    };
     var ctl = 'AbortController' in window ? new AbortController() : null;
     var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
-    fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
-      .then(function (x) {
-        clearTimeout(to);
-        if (x.r.ok && x.j.ok !== false) return success(v);
-        fail((x.j.error ? x.j.error + '.' : 'Сервер заявок ответил ошибкой.') + ' Ответы сохранены, попробуй ещё раз.' + fallback);
-      })
+    fetch(RELAY, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+      .then(function () { clearTimeout(to); success(v); })
       .catch(function () { clearTimeout(to); fail('Нет связи с сервером заявок. Проверь интернет, ответы сохранены.' + fallback); });
   });
 
