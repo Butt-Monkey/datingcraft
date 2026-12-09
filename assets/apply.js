@@ -4,6 +4,11 @@
      The function only allows macannews.ru for CORS, so we post as a no-cors simple request: it is processed,
      but the reply is opaque. Fields are mapped onto its schema; «grade: Dating Craft» marks our cards. */
   var RELAY = 'https://functions.yandexcloud.net/d4e06f6ljufv9mbn9qth';
+  /* Fallback for VPN users (Yandex drops many VPN addresses): Cloudflare Worker relay/dc-worker
+     forwards to the same function and returns its real answer with CORS. */
+  var FALLBACK = '';
+  var ERR = { nickname: 'Сервер не принял ник: только латиница, цифры и _', age: 'Сервер не принял возраст',
+              callname: 'Выбери, что ищешь', rate: 'Слишком много заявок подряд. Попробуй минут через 10', json: 'Заявка дошла в странном виде' };
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -75,15 +80,27 @@
     var payload = {
       nickname: v.nick, discord: v.discord, age: v.age, grade: 'Dating Craft', site: '',
       callname: v.want.join(', ').slice(0, 60),
-      plans: (v.about + (v.from ? '
-
-Откуда узнал: ' + v.from : '')).slice(0, 300)
+      plans: (v.about + (v.from ? '\n\nОткуда узнал: ' + v.from : '')).slice(0, 300)
     };
-    var ctl = 'AbortController' in window ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
-    fetch(RELAY, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
-      .then(function () { clearTimeout(to); success(v); })
-      .catch(function () { clearTimeout(to); fail('Нет связи с сервером заявок. Проверь интернет, ответы сохранены.' + fallback); });
+    function post(url, mode, ms) {
+      var ctl = 'AbortController' in window ? new AbortController() : null;
+      var to = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+      return fetch(url, { method: 'POST', mode: mode, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { clearTimeout(to); return r; }, function (e) { clearTimeout(to); throw e; });
+    }
+    function viaFallback() {
+      if (!FALLBACK) return fail('Нет связи с сервером заявок. Если включён VPN, выключи его на минуту и отправь ещё раз. Ответы сохранены.' + fallback);
+      post(FALLBACK, 'cors', 20000)
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
+        .then(function (x) {
+          if (x.r.ok && x.j.ok) return success(v);
+          fail((ERR[x.j.error] || 'Сервер заявок ответил ошибкой') + '. Ответы сохранены, попробуй ещё раз.' + fallback);
+        })
+        .catch(function () { fail('Нет связи с сервером заявок. Проверь интернет, ответы сохранены.' + fallback); });
+    }
+    /* 1) Yandex directly: works from Russia without VPN. Opaque reply, so «resolved» = delivered.
+       2) Network error (VPN, blocked) → Cloudflare fallback with a real answer. */
+    post(RELAY, 'no-cors', 8000).then(function () { success(v); }, viaFallback);
   });
 
   /* ---------- copy IP on success screen ---------- */
