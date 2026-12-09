@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Живая карта · Dating Craft</title>
+<meta name="description" content="Живая 3D-карта сервера Dating Craft: весь мир и игроки в реальном времени.">
+<meta name="theme-color" content="#110c0e">
+<link rel="icon" href="assets/mc/heart_full.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css?v=12092303">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .92); border-bottom: 1px solid var(--line); }
+  .mapbar .logo { margin-right: 0; }
+  .mapbar .t { margin-right: auto; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .mapbar .t i { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pink-dim); animation: blink 1.4s ease-in-out infinite; }
+  .mapframe { position: fixed; inset: 64px 0 0; width: 100%; height: calc(100% - 64px); border: 0; background: var(--bg); }
+  .mapload { position: fixed; inset: 64px 0 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 15px; padding: 24px; }
+  .mapload a { color: var(--pink); }
+  @media (max-width: 640px) { .mapbar .t span, .mapbar .direct { display: none; } .mapbar { padding: 0 16px; } }
+</style>
+</head>
+<body>
+<header class="mapbar">
+  <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart_full.png" width="18" height="18" alt="">DATING CRAFT</a>
+  <div class="t"><i></i><span>Живая карта · обновляется в реальном времени</span></div>
+  <a class="btn btn-line btn-sm direct" href="http://91.122.60.124:8100" target="_blank" rel="noopener">Открыть напрямую ↗</a>
+  <a class="btn btn-main btn-sm" href="apply.html">Заявка</a>
+</header>
+<div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a href="http://91.122.60.124:8100" target="_blank" rel="noopener">Открыть напрямую</a></div>
+<iframe class="mapframe" id="map" title="Живая карта Dating Craft" allow="fullscreen"
+  src="https://datingcraft-map.jeffreyepsteinkin.workers.dev/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective"></iframe>
+<script>document.getElementById('map').addEventListener('load', function () { document.getElementById('load').style.display = 'none'; });</script>
+</body>
+</html>
