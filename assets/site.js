@@ -25,24 +25,7 @@
     });
   });
 
-  /* ---------- live status: loading / ok / empty / offline / error ---------- */
-  function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; }
-  $$('[data-status]').forEach(function (st) {
-    var txt = $('.txt', st), ctl = 'AbortController' in window ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
-    fetch('https://api.mcsrvstat.us/3/91.122.60.124', ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
-      clearTimeout(to);
-      if (!j.online) { st.dataset.s = 'err'; txt.textContent = 'Сервер перезапускается. Загляни через пару минут'; return; }
-      var n = (j.players && j.players.online) || 0;
-      st.dataset.s = 'ok';
-      txt.textContent = n ? 'Онлайн · сейчас ' + n + ' ' + plural(n, 'игрок', 'игрока', 'игроков') : 'Онлайн · сейчас тихо, будь первым';
-    }).catch(function () { clearTimeout(to); st.dataset.s = 'err'; txt.textContent = 'Не получилось проверить онлайн. Адрес рабочий, заходи'; });
-  });
-
-  /* ---------- header + menu ---------- */
-  var top = $('#top'), burger = $('.burger');
-  burger.addEventListener('click', function () { var o = document.body.classList.toggle('menu-open'); burger.setAttribute('aria-expanded', o); });
-  $$('.nav a').forEach(function (a) { a.addEventListener('click', function () { document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); }); });
+  var top = $('#top');
 
   /* ---------- statement: words light up as you scroll ---------- */
   var words = [];
