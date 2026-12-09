@@ -73,6 +73,7 @@ button { font: inherit; color: inherit; }
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 120px 0 96px; overflow: hidden; }
 .hero-in { text-align: center; display: flex; flex-direction: column; align-items: center; }
 .hero h1 { margin: 22px 0 0; font-size: clamp(52px, 9vw, 128px); line-height: .95; font-weight: 600; letter-spacing: -.05em; }
+.hero h1.brand { font-size: clamp(64px, 11vw, 160px); letter-spacing: -.055em; line-height: .9; }
 .hero .lead { margin: 32px 0 0; max-width: 560px; font-size: 19px; color: var(--muted); }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 44px; }
 .hint { margin-top: 20px; font-size: 14px; color: var(--muted); }
@@ -154,6 +155,7 @@ a.row-link:hover b, a.row-link:hover .arr, .more summary:hover b { color: var(--
   .top .btn-sm { height: 38px; padding: 0 16px; font-size: 14px; }
   .hero { padding: 96px 0 72px; }
   .hero h1 { font-size: clamp(38px, 11.2vw, 60px); }
+  .hero h1.brand { font-size: 21vw; }
   .hero .lead { font-size: 17px; margin-top: 24px; }
   .cta { flex-direction: column; width: 100%; margin-top: 36px; }
   .cta .btn { width: 100%; }
