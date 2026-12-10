@@ -7,7 +7,7 @@
 <meta name="description" content="Живая карта сервера Dating Craft: плоская и 3D, весь мир и игроки в реальном времени.">
 <meta name="theme-color" content="#110c0e">
 <link rel="icon" href="assets/mc/heart_full.png" type="image/png">
-<link rel="stylesheet" href="assets/site.css?v=12101837">
+<link rel="stylesheet" href="assets/site.css?v=12101847">
 <style>
   html, body { height: 100%; overflow: hidden; }
   .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .94); }
@@ -53,9 +53,9 @@
 (function () {
   var W = 'https://datingcraft-map.jeffreyepsteinkin.workers.dev';
   var M = {
-    flat: { src: W + '/flat/', direct: 'http://91.122.60.124:8187/flat/',
+    flat: { src: W + '/v2/flat/', direct: 'http://91.122.60.124:8187/flat/',
             about: '<b>Плоская.</b> Вид сверху, грузится быстро, удобна с телефона.' },
-    '3d': { src: W + '/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective', direct: 'http://91.122.60.124:8100',
+    '3d': { src: W + '/v2/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective', direct: 'http://91.122.60.124:8100',
             about: '<b>3D.</b> Облетай постройки со всех сторон. Тяжелее, лучше с компьютера.' }
   };
   var load = document.getElementById('load'), cur;
