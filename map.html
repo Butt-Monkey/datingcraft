@@ -7,7 +7,7 @@
 <meta name="description" content="Живая карта сервера Dating Craft: плоская и 3D, весь мир и игроки в реальном времени.">
 <meta name="theme-color" content="#110c0e">
 <link rel="icon" href="assets/mc/heart_full.png" type="image/png">
-<link rel="stylesheet" href="assets/site.css?v=12101912">
+<link rel="stylesheet" href="assets/site.css?v=12101915">
 <style>
   html, body { height: 100%; overflow: hidden; }
   .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .94); }
@@ -26,6 +26,13 @@
   .mapframe[hidden] { display: none; }
   .mapload { position: fixed; inset: 108px 0 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 15px; padding: 24px; }
   .mapload a { color: var(--pink); }
+  .mapload.slow { z-index: 4; background: var(--bg); }
+  .mapload.slow[hidden] { display: none; }
+  .mapload.slow > div { max-width: 420px; }
+  .mapload.slow b { display: block; color: var(--text); font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .mapload.slow p { margin: 10px 0 20px; }
+  .mapload.slow .btn { color: var(--bg); }
+  .mapload.slow .sm { margin: 20px 0 0; font-size: 13px; }
   @media (max-width: 760px) {
     .mapbar { padding: 0 12px; gap: 10px; }
     .mapbar .logo { font-size: 0; margin-right: 0; }
@@ -53,10 +60,19 @@
   </div>
   <i></i><span id="about" aria-live="polite"></span>
 </div>
-<div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a id="direct2" href="#" target="_blank" rel="noopener">Открыть в отдельной вкладке</a></div>
+<div class="mapload" id="load"><div id="loadtext">Загружаем карту…</div></div>
+<div class="mapload slow" id="slow" hidden>
+  <div>
+    <b>Карта не грузится через Cloudflare</b>
+    <p>В России его часто замедляют. Открой карту напрямую с сервера, без VPN.</p>
+    <a class="btn btn-main btn-sm" id="direct2" href="#" target="_blank" rel="noopener">Открыть напрямую ↗</a>
+    <p class="sm">С VPN наоборот: прямой адрес может не открыться, а здесь всё заработает.</p>
+  </div>
+</div>
 <script>
 (function () {
   var W = 'https://datingcraft-map.jeffreyepsteinkin.workers.dev/v2';
+  var D = 'http://91.122.60.124';  /* direct: fast in Russia without VPN, often dead behind VPN */
   /* camp (survival spawn claim) is at -1793, -3977 */
   var SRC = {
     'flat-spawn': W + '/flat/?world=minecraft_dc_spawn&zoom=3&x=0&z=0',
@@ -64,6 +80,14 @@
     '3d-spawn': W + '/?w=spawn#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective',
     '3d-world': W + '/?w=world#world:-1793:70:-3977:260:0.6:0.9:0:0:perspective'
   };
+  var DIRECT = {
+    'flat-spawn': D + ':8187/flat/?world=minecraft_dc_spawn&zoom=3&x=0&z=0',
+    'flat-world': D + ':8187/flat/?world=minecraft_overworld&zoom=2&x=-1793&z=-3977',
+    '3d-spawn': D + ':8100/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective',
+    '3d-world': D + ':8100/#world:-1793:70:-3977:260:0.6:0.9:0:0:perspective'
+  };
+  /* cf: null = checking, true = Cloudflare answers, false = blocked/slow -> offer the direct address */
+  var cf = null, slow = document.getElementById('slow');
   var ABOUT = {
     flat: 'Вид сверху, грузится быстро, удобна с телефона.',
     '3d': 'Облетай постройки со всех сторон. Тяжелее, лучше с компьютера.'
@@ -77,7 +101,11 @@
     document.querySelectorAll('[data-m]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.m === m ? 'true' : 'false'); });
     document.querySelectorAll('[data-w]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.w === w ? 'true' : 'false'); });
     document.getElementById('about').textContent = ABOUT[m];
-    document.getElementById('direct').href = document.getElementById('direct2').href = SRC[key];
+    var full = document.getElementById('direct');
+    full.href = cf === false ? DIRECT[key] : SRC[key];
+    full.textContent = cf === false ? 'Открыть напрямую ↗' : 'На весь экран ↗';
+    document.getElementById('direct2').href = DIRECT[key];
+    slow.hidden = cf !== false;
     if (!frames[key]) {
       var f = document.createElement('iframe');
       f.className = 'mapframe'; f.allow = 'fullscreen';
@@ -97,6 +125,12 @@
   m = h[0] === '3d' || h[0] === 'flat' ? h[0] : (read('dc-map') === '3d' ? '3d' : 'flat');
   w = h[1] === 'world' || h[1] === 'spawn' ? h[1] : (read('dc-world') === 'world' ? 'world' : 'spawn');
   render();
+  function verdict(ok) { if (cf === null || (ok && cf === false)) { cf = ok; render(); } }
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); verdict(false); }, 7000);
+  fetch(W + '/flat/tiles/settings.json?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { clearTimeout(timer); verdict(r.ok); })
+    .catch(function () { clearTimeout(timer); verdict(false); });
 })();
 </script>
 </body>
