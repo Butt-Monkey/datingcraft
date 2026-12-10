@@ -7,7 +7,7 @@
 <meta name="description" content="Живая карта сервера Dating Craft: плоская и 3D, весь мир и игроки в реальном времени.">
 <meta name="theme-color" content="#110c0e">
 <link rel="icon" href="assets/mc/heart_full.png" type="image/png">
-<link rel="stylesheet" href="assets/site.css?v=12101847">
+<link rel="stylesheet" href="assets/site.css?v=12101858">
 <style>
   html, body { height: 100%; overflow: hidden; }
   .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .94); }
@@ -17,13 +17,14 @@
   .seg button:hover { color: var(--text); }
   .seg button[aria-selected="true"] { background: var(--pink); color: var(--bg); }
   .mapbar .sp { margin-right: auto; }
-  .about { position: fixed; inset: 64px 0 auto; height: 40px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 0 20px; font-size: 14px; color: var(--muted); background: rgba(17, 12, 14, .94); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
-  .about i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pink-dim); animation: blink 1.4s ease-in-out infinite; }
-  .about b { color: var(--text); font-weight: 500; }
+  .about { position: fixed; inset: 64px 0 auto; height: 44px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 0 20px; font-size: 14px; color: var(--muted); background: rgba(17, 12, 14, .94); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .about i { margin-left: 8px; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pink-dim); animation: blink 1.4s ease-in-out infinite; }
+  .seg.sm { padding: 2px; flex: none; }
+  .seg.sm button { height: 28px; padding: 0 12px; font-size: 13px; }
   .about span { overflow: hidden; text-overflow: ellipsis; }
-  .mapframe { position: fixed; inset: 104px 0 0; width: 100%; height: calc(100% - 104px); border: 0; background: var(--bg); }
+  .mapframe { position: fixed; inset: 108px 0 0; width: 100%; height: calc(100% - 108px); border: 0; background: var(--bg); }
   .mapframe[hidden] { display: none; }
-  .mapload { position: fixed; inset: 104px 0 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 15px; padding: 24px; }
+  .mapload { position: fixed; inset: 108px 0 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 15px; padding: 24px; }
   .mapload a { color: var(--pink); }
   @media (max-width: 760px) {
     .mapbar { padding: 0 12px; gap: 10px; }
@@ -45,43 +46,58 @@
   <a class="btn btn-line btn-sm direct" id="direct" href="http://91.122.60.124:8187/flat/" target="_blank" rel="noopener">Открыть напрямую ↗</a>
   <a class="btn btn-main btn-sm" href="apply.html">Заявка</a>
 </header>
-<div class="about" aria-live="polite"><i></i><span id="about"></span></div>
+<div class="about">
+  <div class="seg sm" role="tablist" aria-label="Мир">
+    <button role="tab" data-w="spawn" aria-selected="true">Остров</button>
+    <button role="tab" data-w="world" aria-selected="false">Большой мир</button>
+  </div>
+  <i></i><span id="about" aria-live="polite"></span>
+</div>
 <div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a id="direct2" href="http://91.122.60.124:8187/flat/" target="_blank" rel="noopener">Открыть напрямую</a></div>
-<iframe class="mapframe" id="f-flat" title="Плоская карта Dating Craft" allow="fullscreen" hidden></iframe>
-<iframe class="mapframe" id="f-3d" title="3D-карта Dating Craft" allow="fullscreen" hidden></iframe>
 <script>
 (function () {
-  var W = 'https://datingcraft-map.jeffreyepsteinkin.workers.dev';
-  var M = {
-    flat: { src: W + '/v2/flat/', direct: 'http://91.122.60.124:8187/flat/',
-            about: '<b>Плоская.</b> Вид сверху, грузится быстро, удобна с телефона.' },
-    '3d': { src: W + '/v2/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective', direct: 'http://91.122.60.124:8100',
-            about: '<b>3D.</b> Облетай постройки со всех сторон. Тяжелее, лучше с компьютера.' }
+  var W = 'https://datingcraft-map.jeffreyepsteinkin.workers.dev/v2';
+  /* camp (survival spawn claim) is at -1793, -3977 */
+  var SRC = {
+    'flat-spawn': W + '/flat/?world=minecraft_dc_spawn&zoom=3&x=0&z=0',
+    'flat-world': W + '/flat/?world=minecraft_overworld&zoom=2&x=-1793&z=-3977',
+    '3d-spawn': W + '/?w=spawn#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective',
+    '3d-world': W + '/?w=world#world:-1793:70:-3977:260:0.6:0.9:0:0:perspective'
   };
-  var load = document.getElementById('load'), cur;
-  function show(m) {
-    if (!M[m]) m = 'flat';
-    cur = m;
-    try { localStorage.setItem('dc-map', m); } catch (e) {}
-    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.m === m ? 'true' : 'false'); });
-    document.getElementById('about').innerHTML = M[m].about;
-    document.getElementById('direct').href = document.getElementById('direct2').href = M[m].direct;
-    Object.keys(M).forEach(function (k) {
-      var f = document.getElementById('f-' + k);
-      if (k === m && !f.src) {
-        load.style.display = '';
-        f.addEventListener('load', function () { f.dataset.ok = 1; if (cur === k) load.style.display = 'none'; });
-        f.src = M[k].src;
-      }
-      f.hidden = k !== m;
-    });
-    if (document.getElementById('f-' + m).dataset.ok) load.style.display = 'none';
-    history.replaceState(null, '', m === '3d' ? '#3d' : location.pathname);
+  var DIRECT = { flat: 'http://91.122.60.124:8187/flat/', '3d': 'http://91.122.60.124:8100' };
+  var ABOUT = {
+    flat: 'Вид сверху, грузится быстро, удобна с телефона.',
+    '3d': 'Облетай постройки со всех сторон. Тяжелее, лучше с компьютера.'
+  };
+  var load = document.getElementById('load'), m = 'flat', w = 'spawn', frames = {};
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function render() {
+    var key = m + '-' + w;
+    store('dc-map', m); store('dc-world', w);
+    document.querySelectorAll('[data-m]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.m === m ? 'true' : 'false'); });
+    document.querySelectorAll('[data-w]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.w === w ? 'true' : 'false'); });
+    document.getElementById('about').textContent = ABOUT[m];
+    document.getElementById('direct').href = document.getElementById('direct2').href = DIRECT[m];
+    if (!frames[key]) {
+      var f = document.createElement('iframe');
+      f.className = 'mapframe'; f.allow = 'fullscreen';
+      f.title = (m === '3d' ? '3D-карта' : 'Плоская карта') + ' Dating Craft';
+      f.addEventListener('load', function () { f.dataset.ok = 1; if (frames[m + '-' + w] === f) load.style.display = 'none'; });
+      f.src = SRC[key];
+      document.body.appendChild(f);
+      frames[key] = f;
+    }
+    Object.keys(frames).forEach(function (k) { frames[k].hidden = k !== key; });
+    load.style.display = frames[key].dataset.ok ? 'none' : '';
+    history.replaceState(null, '', '#' + key);
   }
-  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.m); }); });
-  var start = location.hash === '#3d' ? '3d' : location.hash === '#flat' ? 'flat' : null;
-  if (!start) try { start = localStorage.getItem('dc-map'); } catch (e) {}
-  show(start || 'flat');
+  document.querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { m = b.dataset.m; render(); }); });
+  document.querySelectorAll('[data-w]').forEach(function (b) { b.addEventListener('click', function () { w = b.dataset.w; render(); }); });
+  var h = location.hash.slice(1).split('-');
+  m = h[0] === '3d' || h[0] === 'flat' ? h[0] : (read('dc-map') === '3d' ? '3d' : 'flat');
+  w = h[1] === 'world' || h[1] === 'spawn' ? h[1] : (read('dc-world') === 'world' ? 'world' : 'spawn');
+  render();
 })();
 </script>
 </body>
