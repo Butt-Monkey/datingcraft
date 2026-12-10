@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сборки модов · Dating Craft</title>
+<meta name="description" content="Сборки модов Dating Craft для Minecraft 1.21.11: голосовой чат и полная с оптимизацией. Подходят для любого лаунчера.">
+<meta name="theme-color" content="#110c0e">
+<link rel="icon" href="assets/mc/heart_full.png" type="image/png">
+<link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=12101837">
+<style>
+  .packs-page main { padding: calc(64px + var(--s3)) 0 var(--s3); position: relative; }
+  .packs-page h1 { margin: 12px 0 0; font-size: clamp(44px, 6vw, 80px); line-height: 1; font-weight: 600; letter-spacing: -.045em; }
+  .packs-page .lead { max-width: 620px; margin: 24px 0 0; color: var(--muted); font-size: 18px; }
+  .pk { margin-top: 64px; border-top: 1px solid var(--line); }
+  .pk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: start; padding: 40px 0; border-bottom: 1px solid var(--line); }
+  .pk-row h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
+  .pk-row h2 small { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--pink); margin-left: 10px; vertical-align: middle; }
+  .pk-row p { margin: 10px 0 0; color: var(--muted); max-width: 560px; }
+  .pk-row .mods { margin: 16px 0 0; font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 640px; }
+  .pk-row .mods b { color: var(--text); font-weight: 500; }
+  .pk-dl { display: grid; gap: 10px; justify-items: end; }
+  .pk-dl .alt { font-size: 14px; color: var(--muted); }
+  .pk-dl .alt a { color: var(--pink); }
+  .how { margin-top: 96px; }
+  .how h2 { margin: 12px 0 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; }
+  .how .steps { margin-top: 40px; }
+  .how .steps li { grid-template-columns: 64px minmax(0, 1fr); }
+  .how .steps p a { color: var(--pink); }
+  .how kbd { font: inherit; font-size: 14px; padding: 2px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(240, 214, 212, .22); color: var(--text); }
+  .note2 { margin-top: 40px; color: var(--muted); font-size: 15px; max-width: 680px; }
+  .note2 a { color: var(--pink); }
+  @media (max-width: 760px) {
+    .pk-row { grid-template-columns: 1fr; padding: 32px 0; }
+    .pk-dl { justify-items: start; }
+    .how .steps li { grid-template-columns: 36px minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body class="packs-page">
+<header class="top solid">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart_full.png" width="18" height="18" alt="">DATING CRAFT</a>
+    <a class="btn btn-line btn-sm" href="./">На главную</a>
+  </div>
+</header>
+
+<main>
+  <div class="tex" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="label in-1">Сборки модов · Minecraft 1.21.11 · Fabric</div>
+    <h1 class="in-2">Сборки<br><span class="pink">для сервера.</span></h1>
+    <p class="lead in-3">Играть можно и без модов. Голосовой чат очень советуем: на сервере говорят вслух, рядом с теми, кто рядом в игре.</p>
+
+    <div class="pk in-4">
+      <div class="pk-row">
+        <div>
+          <h2>Голос <small>17 МБ · 4 мода</small></h2>
+          <p>Только голосовой чат и самое нужное для него. Почти ничего не меняет в игре.</p>
+          <div class="mods"><b>Plasmo Voice</b>, Mod Menu, Fabric API и библиотека для меню модов.</div>
+        </div>
+        <div class="pk-dl">
+          <a class="btn btn-main" href="packs/DatingCraft-lite-1.21.11.zip" download>Скачать ZIP <span class="arr">↓</span></a>
+          <span class="alt">Для Modrinth или Prism: <a href="packs/DatingCraft-lite.mrpack" download>.mrpack</a></span>
+        </div>
+      </div>
+      <div class="pk-row">
+        <div>
+          <h2>Полная <small>34 МБ · 20 модов</small></h2>
+          <p>Голос плюс заметно больше FPS, удобный инвентарь, приближение, объёмный звук и аватарки в чате. Шейдеры по желанию.</p>
+          <div class="mods"><b>Plasmo Voice</b>, Sodium, Sodium Extra, ImmediatelyFast, FerriteCore, Iris, AppleSkin, Mouse Tweaks, Zoomify, Controlling, Chat Heads, Continuity, Sound Physics Remastered, Mod Menu и библиотеки для них.</div>
+        </div>
+        <div class="pk-dl">
+          <a class="btn btn-main" href="packs/DatingCraft-full-1.21.11.zip" download>Скачать ZIP <span class="arr">↓</span></a>
+          <span class="alt">Для Modrinth или Prism: <a href="packs/DatingCraft-full.mrpack" download>.mrpack</a></span>
+        </div>
+      </div>
+    </div>
+    <p class="note2">Ещё четыре мода (Entity Culling, 3D Skin Layers, Not Enough Animations, LambDynamicLights) авторы просят качать только у них. Ссылки лежат в архиве полной сборки, в файле «по желанию». В .mrpack они уже есть.</p>
+
+    <section class="how" id="install">
+      <div class="label">Установка</div>
+      <h2>Четыре шага</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><div><h3>Запусти Fabric 1.21.11</h3><p>В лаунчере выбери «Fabric 1.21.11» и нажми «Играть» один раз. В официальном лаунчере сначала поставь <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener">Fabric Installer</a>, версия 1.21.11.</p></div></li>
+        <li><span class="n">2</span><div><h3>Открой папку игры</h3><p>Настройки → Наборы ресурсов → Папка с наборами. Поднимись на одну папку вверх: <kbd>Alt</kbd> + <kbd>↑</kbd>.</p></div></li>
+        <li><span class="n">3</span><div><h3>Положи туда папку mods</h3><p>Из скачанного архива. Если старая папка mods не пустая, сначала убери из неё файлы.</p></div></li>
+        <li><span class="n">4</span><div><h3>Перезапусти и заходи</h3><p>Сетевая игра → Добавить сервер → <b>91.122.60.124</b>. В игре <kbd>V</kbd> открывает настройки микрофона.</p></div></li>
+      </ol>
+      <p class="note2">Не запускается? Обычно запущена простая 1.21.11 вместо Fabric или в mods остались моды от другой версии. Не помогло: напиши в <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>, канал помощи.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Dating Craft, 2026</span>
+    <a href="./#rules">Правила</a>
+    <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>
+    <span class="sp">Не связан с Mojang и Microsoft</span>
+  </div>
+</footer>
+<script src="assets/site.js?v=12101837"></script>
+</body>
+</html>

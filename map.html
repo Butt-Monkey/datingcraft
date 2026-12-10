@@ -4,32 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Живая карта · Dating Craft</title>
-<meta name="description" content="Живая 3D-карта сервера Dating Craft: весь мир и игроки в реальном времени.">
+<meta name="description" content="Живая карта сервера Dating Craft: плоская и 3D, весь мир и игроки в реальном времени.">
 <meta name="theme-color" content="#110c0e">
 <link rel="icon" href="assets/mc/heart_full.png" type="image/png">
-<link rel="stylesheet" href="assets/site.css?v=12092303">
+<link rel="stylesheet" href="assets/site.css?v=12101837">
 <style>
   html, body { height: 100%; overflow: hidden; }
-  .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .92); border-bottom: 1px solid var(--line); }
-  .mapbar .logo { margin-right: 0; }
-  .mapbar .t { margin-right: auto; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-  .mapbar .t i { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pink-dim); animation: blink 1.4s ease-in-out infinite; }
-  .mapframe { position: fixed; inset: 64px 0 0; width: 100%; height: calc(100% - 64px); border: 0; background: var(--bg); }
-  .mapload { position: fixed; inset: 64px 0 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 15px; padding: 24px; }
+  .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .94); }
+  .mapbar .logo { margin-right: 8px; }
+  .seg { display: flex; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(240, 214, 212, .16); }
+  .seg button { font: inherit; font-size: 15px; font-weight: 500; height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; transition: color .2s, background .2s; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-selected="true"] { background: var(--pink); color: var(--bg); }
+  .mapbar .sp { margin-right: auto; }
+  .about { position: fixed; inset: 64px 0 auto; height: 40px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 0 20px; font-size: 14px; color: var(--muted); background: rgba(17, 12, 14, .94); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .about i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pink-dim); animation: blink 1.4s ease-in-out infinite; }
+  .about b { color: var(--text); font-weight: 500; }
+  .about span { overflow: hidden; text-overflow: ellipsis; }
+  .mapframe { position: fixed; inset: 104px 0 0; width: 100%; height: calc(100% - 104px); border: 0; background: var(--bg); }
+  .mapframe[hidden] { display: none; }
+  .mapload { position: fixed; inset: 104px 0 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 15px; padding: 24px; }
   .mapload a { color: var(--pink); }
-  @media (max-width: 640px) { .mapbar .t span, .mapbar .direct { display: none; } .mapbar { padding: 0 16px; } }
+  @media (max-width: 760px) {
+    .mapbar { padding: 0 12px; gap: 10px; }
+    .mapbar .logo { font-size: 0; margin-right: 0; }
+    .mapbar .direct { display: none; }
+    .seg button { padding: 0 14px; }
+    .about { padding: 0 12px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
 <header class="mapbar">
   <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart_full.png" width="18" height="18" alt="">DATING CRAFT</a>
-  <div class="t"><i></i><span>Живая карта · обновляется в реальном времени</span></div>
-  <a class="btn btn-line btn-sm direct" href="http://91.122.60.124:8100" target="_blank" rel="noopener">Открыть напрямую ↗</a>
+  <div class="seg" role="tablist" aria-label="Вид карты">
+    <button role="tab" data-m="flat" aria-selected="true">Плоская</button>
+    <button role="tab" data-m="3d" aria-selected="false">3D</button>
+  </div>
+  <span class="sp"></span>
+  <a class="btn btn-line btn-sm direct" id="direct" href="http://91.122.60.124:8187/flat/" target="_blank" rel="noopener">Открыть напрямую ↗</a>
   <a class="btn btn-main btn-sm" href="apply.html">Заявка</a>
 </header>
-<div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a href="http://91.122.60.124:8100" target="_blank" rel="noopener">Открыть напрямую</a></div>
-<iframe class="mapframe" id="map" title="Живая карта Dating Craft" allow="fullscreen"
-  src="https://datingcraft-map.jeffreyepsteinkin.workers.dev/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective"></iframe>
-<script>document.getElementById('map').addEventListener('load', function () { document.getElementById('load').style.display = 'none'; });</script>
+<div class="about" aria-live="polite"><i></i><span id="about"></span></div>
+<div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a id="direct2" href="http://91.122.60.124:8187/flat/" target="_blank" rel="noopener">Открыть напрямую</a></div>
+<iframe class="mapframe" id="f-flat" title="Плоская карта Dating Craft" allow="fullscreen" hidden></iframe>
+<iframe class="mapframe" id="f-3d" title="3D-карта Dating Craft" allow="fullscreen" hidden></iframe>
+<script>
+(function () {
+  var W = 'https://datingcraft-map.jeffreyepsteinkin.workers.dev';
+  var M = {
+    flat: { src: W + '/flat/', direct: 'http://91.122.60.124:8187/flat/',
+            about: '<b>Плоская.</b> Вид сверху, грузится быстро, удобна с телефона.' },
+    '3d': { src: W + '/#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective', direct: 'http://91.122.60.124:8100',
+            about: '<b>3D.</b> Облетай постройки со всех сторон. Тяжелее, лучше с компьютера.' }
+  };
+  var load = document.getElementById('load'), cur;
+  function show(m) {
+    if (!M[m]) m = 'flat';
+    cur = m;
+    try { localStorage.setItem('dc-map', m); } catch (e) {}
+    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.m === m ? 'true' : 'false'); });
+    document.getElementById('about').innerHTML = M[m].about;
+    document.getElementById('direct').href = document.getElementById('direct2').href = M[m].direct;
+    Object.keys(M).forEach(function (k) {
+      var f = document.getElementById('f-' + k);
+      if (k === m && !f.src) {
+        load.style.display = '';
+        f.addEventListener('load', function () { f.dataset.ok = 1; if (cur === k) load.style.display = 'none'; });
+        f.src = M[k].src;
+      }
+      f.hidden = k !== m;
+    });
+    if (document.getElementById('f-' + m).dataset.ok) load.style.display = 'none';
+    history.replaceState(null, '', m === '3d' ? '#3d' : location.pathname);
+  }
+  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.m); }); });
+  var start = location.hash === '#3d' ? '3d' : location.hash === '#flat' ? 'flat' : null;
+  if (!start) try { start = localStorage.getItem('dc-map'); } catch (e) {}
+  show(start || 'flat');
+})();
+</script>
 </body>
 </html>
