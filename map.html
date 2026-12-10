@@ -7,7 +7,7 @@
 <meta name="description" content="Живая карта сервера Dating Craft: плоская и 3D, весь мир и игроки в реальном времени.">
 <meta name="theme-color" content="#110c0e">
 <link rel="icon" href="assets/mc/heart_full.png" type="image/png">
-<link rel="stylesheet" href="assets/site.css?v=12101858">
+<link rel="stylesheet" href="assets/site.css?v=12101912">
 <style>
   html, body { height: 100%; overflow: hidden; }
   .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .94); }
@@ -43,7 +43,7 @@
     <button role="tab" data-m="3d" aria-selected="false">3D</button>
   </div>
   <span class="sp"></span>
-  <a class="btn btn-line btn-sm direct" id="direct" href="http://91.122.60.124:8187/flat/" target="_blank" rel="noopener">Открыть напрямую ↗</a>
+  <a class="btn btn-line btn-sm direct" id="direct" href="#" target="_blank" rel="noopener" title="Та же карта на всю вкладку">На весь экран ↗</a>
   <a class="btn btn-main btn-sm" href="apply.html">Заявка</a>
 </header>
 <div class="about">
@@ -53,7 +53,7 @@
   </div>
   <i></i><span id="about" aria-live="polite"></span>
 </div>
-<div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a id="direct2" href="http://91.122.60.124:8187/flat/" target="_blank" rel="noopener">Открыть напрямую</a></div>
+<div class="mapload" id="load">Загружаем карту…<br><br>Долго грузится? <a id="direct2" href="#" target="_blank" rel="noopener">Открыть в отдельной вкладке</a></div>
 <script>
 (function () {
   var W = 'https://datingcraft-map.jeffreyepsteinkin.workers.dev/v2';
@@ -64,7 +64,6 @@
     '3d-spawn': W + '/?w=spawn#dc_spawn:0:64:0:320:0.6:0.9:0:0:perspective',
     '3d-world': W + '/?w=world#world:-1793:70:-3977:260:0.6:0.9:0:0:perspective'
   };
-  var DIRECT = { flat: 'http://91.122.60.124:8187/flat/', '3d': 'http://91.122.60.124:8100' };
   var ABOUT = {
     flat: 'Вид сверху, грузится быстро, удобна с телефона.',
     '3d': 'Облетай постройки со всех сторон. Тяжелее, лучше с компьютера.'
@@ -78,7 +77,7 @@
     document.querySelectorAll('[data-m]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.m === m ? 'true' : 'false'); });
     document.querySelectorAll('[data-w]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.w === w ? 'true' : 'false'); });
     document.getElementById('about').textContent = ABOUT[m];
-    document.getElementById('direct').href = document.getElementById('direct2').href = DIRECT[m];
+    document.getElementById('direct').href = document.getElementById('direct2').href = SRC[key];
     if (!frames[key]) {
       var f = document.createElement('iframe');
       f.className = 'mapframe'; f.allow = 'fullscreen';
