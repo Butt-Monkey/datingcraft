@@ -1,4 +1,4 @@
-@import url("fonts.css?v=12122210");
+@import url("fonts.css?v=12122245");
 
 /* Dating Craft · one system.
    Warm dark ramp, one accent = the rose of the brand heart (same as the Discord/Telegram avatar),
@@ -261,8 +261,11 @@ h1, h2, h3, p { margin: 0; }
   .art-space .grab { inset: 0 6%; }
   .ground { top: 82%; }
   .hero-bottom { height: 104px; }
-  .scene-dots { margin-right: 4px; gap: 2px; }
-  .scene-dots img { width: 14px; height: 14px; }
+  .hero-bottom > span:first-child, .scene-dots { display: none; }
+  .scene-ctl { display: contents; }
+  #scene-prev { grid-column: 1; grid-row: 1; justify-self: start; }
+  .scroll-cue { grid-column: 2; grid-row: 1; }
+  #scene-next { grid-column: 3; grid-row: 1; justify-self: end; }
   .cue-ring { width: 48px; height: 48px; }
   .scene-ctl { gap: 6px; }
   .final-in { grid-template-columns: 1fr; }
