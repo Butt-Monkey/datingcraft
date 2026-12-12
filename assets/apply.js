@@ -59,7 +59,7 @@
   function fail(html) { ferr.innerHTML = html; ferr.hidden = false; go.classList.remove('busy'); $('.t', go).textContent = 'Отправить ещё раз'; }
   function success(v) {
     try { localStorage.removeItem(KEY); } catch (e) {}
-    $('#doneNick').textContent = v.nick + '.';
+    $('#doneNick').textContent = v.nick;
     form.hidden = true; var done = $('#done'); done.hidden = false;
     window.scrollTo(0, 0); done.focus({ preventScroll: true });
   }

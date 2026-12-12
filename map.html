@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Живая карта · Dating Craft</title>
 <meta name="description" content="Живая карта сервера Dating Craft: плоская и 3D, весь мир и игроки в реальном времени.">
-<meta name="theme-color" content="#110c0e">
-<link rel="icon" href="assets/mc/heart_full.png" type="image/png">
-<link rel="stylesheet" href="assets/site.css?v=12122023">
+<meta name="theme-color" content="#141312">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="canonical" href="https://datingcraft.ru/map.html">
+<meta property="og:image" content="https://datingcraft.ru/assets/og.png">
+<link rel="stylesheet" href="assets/site.css?v=12122210">
 <style>
   html, body { height: 100%; overflow: hidden; }
-  .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(17, 12, 14, .94); }
+  .mapbar { position: fixed; inset: 0 0 auto; height: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: rgba(20, 19, 18, .94); }
   .mapbar .logo { margin-right: 8px; }
-  .seg { display: flex; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(240, 214, 212, .16); }
+  .seg { display: flex; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); }
   .seg button { font: inherit; font-size: 15px; font-weight: 500; height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; transition: color .2s, background .2s; }
   .seg button:hover { color: var(--text); }
   .seg button[aria-selected="true"] { background: var(--pink); color: var(--bg); }
   .mapbar .sp { margin-right: auto; }
-  .about { position: fixed; inset: 64px 0 auto; height: 44px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 0 20px; font-size: 14px; color: var(--muted); background: rgba(17, 12, 14, .94); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .about { position: fixed; inset: 64px 0 auto; height: 44px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 0 20px; font-size: 14px; color: var(--muted); background: rgba(20, 19, 18, .94); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
   .about i { margin-left: 8px; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px var(--pink-dim); animation: blink 1.4s ease-in-out infinite; }
   .seg.sm { padding: 2px; flex: none; }
   .seg.sm button { height: 28px; padding: 0 12px; font-size: 13px; }
@@ -44,7 +47,7 @@
 </head>
 <body>
 <header class="mapbar">
-  <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart_full.png" width="18" height="18" alt="">DATING CRAFT</a>
+  <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart.png" width="18" height="18" alt="">Dating Craft</a>
   <div class="seg" role="tablist" aria-label="Вид карты">
     <button role="tab" data-m="flat" aria-selected="true">Плоская</button>
     <button role="tab" data-m="3d" aria-selected="false">3D</button>
