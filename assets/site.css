@@ -163,7 +163,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- journey: hero + «Как попасть» share one sticky stage ---------- */
 .journey { position: relative; }
-.hero { position: relative; min-height: 680px; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding-top: 72px; }
+.hero { position: relative; min-height: 680px; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: 72px 0 72px; }
 .hero-core { flex: 1; display: flex; align-items: center; min-height: 0; }
 .intro { position: relative; z-index: 3; width: 50%; padding-right: 24px; }
 .intro h1 { font-size: clamp(64px, min(9.4vw, 15vh), 168px); line-height: .9; font-weight: 600; letter-spacing: -.055em; margin-left: -.05em; }
@@ -190,7 +190,7 @@ h1, h2, h3, p { margin: 0; }
 .art-space { display: none; }
 /* one voxel object for the whole page: a fixed canvas above section backgrounds, below the text */
 #world { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.hero-grab { position: absolute; right: 0; top: 72px; bottom: 112px; width: 48%; z-index: 2; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.hero-grab { position: absolute; right: 0; top: 72px; bottom: 48px; width: 48%; z-index: 2; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .hero-grab:active, .dc-stage:active, .art-space:active { cursor: grabbing; }
 .fallback { display: none; }
 .no3d .fallback { display: block; position: absolute; left: 50%; top: 50%; width: 52%; max-width: 340px; height: auto; transform: translate(-50%, -50%) rotate(-8deg); }
@@ -306,8 +306,14 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* ---------- tablet ---------- */
+@media (max-width: 900px) and (min-width: 761px) {
+  .top .wrap { gap: 20px; }
+  .nav { gap: 16px !important; }
+  .nav a { font-size: 14px; }
+}
 @media (max-width: 1040px) {
   .nav { gap: 24px; }
+  .nav a { white-space: nowrap; }
   .intro h1 { font-size: 9vw; }
   .split { grid-template-columns: 1fr; gap: 40px; }
   .split .sec-head { position: static; }
