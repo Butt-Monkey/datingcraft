@@ -264,6 +264,8 @@ h1, h2, h3, p { margin: 0; }
 .foot-top a:not(.logo) { transition: color .16s; }
 .foot-bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
 .foot-bottom .sp { margin-left: auto; }
+.foot-bottom a { transition: color .16s; }
+@media (hover: hover) { .foot-bottom a:hover { color: var(--text); } }
 
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px); background: var(--text); color: var(--bg); padding: 14px 20px; border-radius: var(--r); font-size: 15px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s, transform .35s var(--ease); z-index: 60; white-space: nowrap; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
