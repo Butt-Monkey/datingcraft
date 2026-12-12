@@ -1,15 +1,16 @@
-// One voxel object travels through the whole page, driven by scroll (works both ways):
-//   hero: the vanilla Minecraft heart → rebuilds itself into a poppy by the time «Как попасть» is fully open
-//   «Как попасть»: every pixel of the poppy is recoloured into the site's warm palette (still readable)
-//   it sinks under the background of «Карта и сборки»; through «Карта и сборки» and «Правила» it is gone
-//   (nothing is drawn), then it rises from under the background of the Discord block and bursts into the Discord mark.
-// Every opaque texture pixel is one cube. Drag to spin it 360° with inertia.
+// Voxel objects drawn from ORIGINAL Minecraft textures, driven by scroll (works the same both ways).
+//   hero → «Как попасть»: the vanilla heart rebuilds itself into a poppy (one cube per texture pixel)
+//   middle of «Как попасть»: the whole poppy slowly melts into its block outline, which slides under
+//   the background of «Карта и сборки» (nothing is drawn while it is hidden)
+//   Discord block: the outline rises from under that block's background and rebuilds itself into the Discord mark.
+// ?film = deterministic frame stepping for recording a video of the scroll (window.__film.step(ms)).
 import * as THREE from './vendor/three.module.min.js';
 
 const canvas = document.getElementById('world');
 if (canvas) init();
 
 function init() {
+  const FILM = /[?&]film\b/.test(location.search);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5) and (max-width: 1024px)');
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -44,67 +45,66 @@ function init() {
     }
     return { w: cols, h: rows, d };
   }
-  // site palette: each pixel's brightness picks a tone on the page ramp (deep warm → muted rose → milk),
-  // a little of the original hue is kept so the poppy still reads as a poppy
-  const hex = (v) => new THREE.Color().setRGB(((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, THREE.SRGBColorSpace);
-  const RAMP = [hex(0x2b2724), hex(0x544a43), hex(0x8c8075), hex(0xd8ccbf)];
-  function rampAt(t) {
-    const x = clamp(t) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x));
-    return RAMP[i].clone().lerp(RAMP[i + 1], x - i);
-  }
+  // one cube per opaque pixel, centred, the bigger side scaled to SIZE; plus the outline of the whole shape
   function voxelize({ w, h, d }) {
     const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127;
-    let x0 = w, y0 = h, x1 = -1, y1 = -1, lmax = 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(x, y)) {
-      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-      const i = (y * w + x) * 4; lmax = Math.max(lmax, .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]);
-    }
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     const s = SIZE / Math.max(x1 - x0 + 1, y1 - y0 + 1), cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
-    const list = [];
+    const list = [], pos = [], Z = s / 2;
+    const quad = (a, b, c, e) => { for (const p of [a, b, c, a, c, e]) pos.push(...p); };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (!solid(x, y)) continue;
-      const i = (y * w + x) * 4, l = (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / Math.max(1, lmax);
-      list.push({
-        x: (x + .5 - cx) * s, y: (cy - y - .5) * s, s,
-        c: new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace),
-        sil: rampAt(.18 + l * .82).lerp(new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace), .28),
-      });
+      const i = (y * w + x) * 4;
+      list.push({ x: (x + .5 - cx) * s, y: (cy - y - .5) * s, s, c: new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace) });
+      const X0 = (x - cx) * s, X1 = X0 + s, Y1 = (cy - y) * s, Y0 = Y1 - s;
+      quad([X0, Y0, Z], [X1, Y0, Z], [X1, Y1, Z], [X0, Y1, Z]);
+      quad([X1, Y0, -Z], [X0, Y0, -Z], [X0, Y1, -Z], [X1, Y1, -Z]);
+      if (!solid(x - 1, y)) quad([X0, Y0, -Z], [X0, Y0, Z], [X0, Y1, Z], [X0, Y1, -Z]);
+      if (!solid(x + 1, y)) quad([X1, Y0, Z], [X1, Y0, -Z], [X1, Y1, -Z], [X1, Y1, Z]);
+      if (!solid(x, y - 1)) quad([X0, Y1, Z], [X1, Y1, Z], [X1, Y1, -Z], [X0, Y1, -Z]);
+      if (!solid(x, y + 1)) quad([X0, Y0, -Z], [X1, Y0, -Z], [X1, Y0, Z], [X0, Y0, Z]);
     }
-    return list;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    return { list, faces: g, edges: new THREE.EdgesGeometry(g, 30) };
   }
-  // cubes pair top-to-bottom: the top of the heart becomes the petals, its tip the stem
-  function plan(A0, B0, burst) {
+  // heart → poppy pairs: sorted top to bottom, the top of the heart becomes the petals, its tip the stem
+  function plan(A0, B0, soft = false) {
     const A = A0.slice().sort((p, q) => q.y - p.y || p.x - q.x), B = B0.slice().sort((p, q) => q.y - p.y || p.x - q.x);
     const N = Math.max(A.length, B.length), out = [];
     for (let i = 0; i < N; i++) {
       const f = A[Math.floor(i * A.length / N)], t = B[Math.floor(i * B.length / N)];
-      const ang = Math.atan2(f.y, f.x) + (Math.random() - .5) * .8, r = burst ? 7 + Math.random() * 9 : 0;
-      out.push({
-        f, t, rx: Math.cos(ang) * r, ry: Math.sin(ang) * r,
-        delay: (1 - (f.y + SIZE / 2) / SIZE) * .34 + Math.random() * .08,
-        cd: (1 - (t.y + SIZE / 2) / SIZE) * .35 + Math.random() * .12, ph: Math.random() * Math.PI * 2,
-        arc: (Math.random() * .7 + .3) * (Math.random() < .5 ? -1 : 1) * (burst ? 9 : 3.2),
-      });
+      out.push({ f, t, delay: (1 - (f.y + SIZE / 2) / SIZE) * .22 + Math.random() * .06, arc: (Math.random() * .6 + .2) * (Math.random() < .5 ? -1 : 1) * (soft ? 1.6 : 2.4),
+        melt: Math.random() * .4 });
     }
     return out;
   }
 
   /* ---------- renderer ---------- */
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: FILM }); }
   catch (e) { document.documentElement.classList.add('no3d'); return; }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(24, 1, 10, 20000); // placed so that 1 unit = 1 CSS px at z = 0
+  const camera = new THREE.PerspectiveCamera(24, 1, 10, 20000); // 1 unit = 1 CSS px at z = 0
   scene.add(new THREE.AmbientLight(0xffffff, Math.PI * .52));
   const key = new THREE.DirectionalLight(0xffffff, Math.PI * .5); key.position.set(-3, 5, 9); scene.add(key);
   const back = new THREE.DirectionalLight(0xffffff, Math.PI * .28); back.position.set(3, 4, -9); scene.add(back);
-  const root = new THREE.Group(); scene.add(root);
-  const obj = new THREE.Group(); root.add(obj);
-  let mesh = null, P01 = null, P12 = null;
-  const dummy = new THREE.Object3D(), col = new THREE.Color(), colB = new THREE.Color();
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+  // the travelling object (heart → poppy → outline)
+  const hRoot = new THREE.Group(), hObj = new THREE.Group(); hRoot.add(hObj); scene.add(hRoot);
+  let hMesh = null, P = null, outline = null;
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xf1ebe3, transparent: true, opacity: 0 });
+  const hideMat = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  // the Discord mark
+  const dRoot = new THREE.Group(), dObj = new THREE.Group(); dRoot.add(dObj); scene.add(dRoot);
+  let dMesh = null, P2 = null, outline2 = null;
+  const lineMat2 = new THREE.LineBasicMaterial({ color: 0xf1ebe3, transparent: true, opacity: 0 });
+  const BG = new THREE.Color().setRGB(0x14 / 255, 0x13 / 255, 0x12 / 255, THREE.SRGBColorSpace);
 
   let vw = 0, vh = 0;
   function resize() {
@@ -118,174 +118,190 @@ function init() {
   }
   addEventListener('resize', resize);
 
-  /* ---------- anchors: where the object sits, in viewport px ---------- */
+  /* ---------- anchors (viewport px) ---------- */
   const join = $('.join'), need = $('#need'), finalSec = $('.final'), dc = $('#dc-stage'), slot = $('.art-space'), joinArt = $('.join-art');
   const rectOf = (el) => el.getBoundingClientRect();
-  const fromRect = (r, k, fx = .5) => ({ x: r.left + r.width * fx, y: r.top + r.height / 2, size: Math.min(r.height, r.width) * k });
+  const fromRect = (r, k) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.min(r.height, r.width) * k });
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
-  function heroA() {
-    if (phone.matches && slot) return fromRect(rectOf(slot), .74);
-    return { x: vw * .74, y: vh * .48, size: Math.min(vh * .56, vw * .33) };
-  }
-  function joinA() {
-    if (phone.matches && joinArt) return fromRect(rectOf(joinArt), .8);
-    return heroA();
-  }
-  const dcA = () => (dc ? fromRect(rectOf(dc), .64) : heroA());
+  const heroA = () => (phone.matches && slot ? fromRect(rectOf(slot), .74) : { x: vw * .74, y: vh * .48, size: Math.min(vh * .56, vw * .33) });
+  const joinA = () => heroA();
   const mix = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), size: lerp(a.size, b.size, t) });
 
-  /* ---------- drag (any [data-grab]) ---------- */
-  const qUser = new THREE.Quaternion(), qNow = new THREE.Quaternion(), qAuto = new THREE.Quaternion(), tq = new THREE.Quaternion();
-  const eul = new THREE.Euler(0, 0, 0, 'YXZ'), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
-  let pointer = null, lx = 0, ly = 0, lt = 0, vx = 0, vy = 0;
-  const spinBy = (dx, dy) => { tq.setFromAxisAngle(AY, dx); qUser.premultiply(tq); tq.setFromAxisAngle(AX, dy); qUser.premultiply(tq); };
+  /* ---------- drag: [data-grab="dc"] spins Discord, any other [data-grab] spins the heart ---------- */
+  const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), tq = new THREE.Quaternion();
+  const spinner = () => ({ user: new THREE.Quaternion(), now: new THREE.Quaternion(), auto: new THREE.Quaternion(), vx: 0, vy: 0 });
+  const SH = spinner(), SD = spinner();
+  const eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  let pointer = null, drag = null, lx = 0, ly = 0, lt = 0;
+  const spinBy = (sp, dx, dy) => { tq.setFromAxisAngle(AY, dx); sp.user.premultiply(tq); tq.setFromAxisAngle(AX, dy); sp.user.premultiply(tq); };
   document.querySelectorAll('[data-grab]').forEach((el) => {
+    const sp = el.dataset.grab === 'dc' ? SD : SH;
     el.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      pointer = e.pointerId; lx = e.clientX; ly = e.clientY; lt = performance.now(); vx = vy = 0;
+      pointer = e.pointerId; drag = sp; lx = e.clientX; ly = e.clientY; lt = performance.now(); sp.vx = sp.vy = 0;
       el.setPointerCapture(e.pointerId); wake();
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== pointer) return;
-      const now = performance.now(), dt = Math.max(8, now - lt), k = 5.2 / Math.max(320, size || 320);
+      const now = performance.now(), dt = Math.max(8, now - lt), k = 5.2 / 360;
       const dx = (e.clientX - lx) * k, dy = (e.clientY - ly) * k;
-      spinBy(dx, dy); vx = vx * .5 + dx / dt * .5; vy = vy * .5 + dy / dt * .5;
+      spinBy(sp, dx, dy); sp.vx = sp.vx * .5 + dx / dt * .5; sp.vy = sp.vy * .5 + dy / dt * .5;
       lx = e.clientX; ly = e.clientY; lt = now; wake();
     });
-    const end = (e) => { if (e.pointerId !== pointer) return; pointer = null; if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); };
+    const end = (e) => { if (e.pointerId !== pointer) return; pointer = null; drag = null; if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => el.addEventListener(t, end));
   });
   let aimX = 0, aimY = 0, mouseX = 0, mouseY = 0;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; aimX = clamp(e.clientX / innerWidth) * 2 - 1; aimY = clamp(e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
+  function settleSpin(sp, dt, still) {
+    if (drag !== sp && Math.abs(sp.vx) + Math.abs(sp.vy) > 1e-5) { spinBy(sp, sp.vx * dt, sp.vy * dt); const k = Math.exp(-dt * .0035); sp.vx *= k; sp.vy *= k; }
+    sp.now.slerp(sp.user, still ? 1 : 1 - Math.exp(-dt * .016));
+    return Math.abs(sp.vx) + Math.abs(sp.vy) > 1e-5 || sp.now.angleTo(sp.user) > 1e-4;
+  }
+
   /* ---------- loop ---------- */
-  let frame = 0, last = 0, clock = 0, m1 = 0, sil = 0, m2 = 0, v1 = 0, vs = 0, v2 = 0, size = 0, ready = false, wasHidden = false;
-  function wake() { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); }
+  let frame = 0, last = 0, clock = 0, m1 = 0, mo = 0, md = 0, ready = false;
+  function wake() { if (FILM) return; if (!frame && !document.hidden) frame = requestAnimationFrame(tick); }
   addEventListener('scroll', wake, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; wake(); } });
-
-  function place(i, x, y, z, s, c) {
+  function place(mesh, i, x, y, z, s, c) {
     dummy.position.set(x, y, z); dummy.scale.setScalar(Math.max(.0001, s)); dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix); mesh.setColorAt(i, c);
   }
 
   function tick(now) {
     frame = 0;
-    if (!ready || document.hidden) return;
-    const still = reduce.matches;
+    if (!ready || (document.hidden && !FILM)) return;
+    const still = reduce.matches && !FILM;
     const dt = last ? Math.min(48, now - last) : 16.7; last = now;
     if (!still) clock += dt * .001;
     const s = scrollY;
 
-    // scroll keyframes (document px)
-    const k1 = Math.max(1, phone.matches && joinArt ? docTop(joinArt) + joinArt.offsetHeight / 2 - vh * .5 : (join ? join.offsetTop - 72 : vh));
-    const k2 = k1 + vh * .25;
-    const kE = Math.max(k2 + 2, finalSec ? docTop(finalSec) - vh * .85 : k2 + vh);
-    const k4 = Math.max(kE + 2, dc ? docTop(dc) + dc.offsetHeight / 2 - vh * .55 : kE + vh);
-    const needTop = need ? rectOf(need).top : vh * 2, finalTop = finalSec ? rectOf(finalSec).top : -vh;
+    // keyframes (document px)
+    const k1 = phone.matches ? Math.max(160, (slot ? docTop(slot) : vh * .3) - 40) : Math.max(1, join ? join.offsetTop - 72 : vh);
+    const m1End = k1 * .8;                                  // the poppy is whole a little before «Как попасть» is fully open
+    const oS = k1 + vh * .3, oE = oS + vh * .5;             // still whole in the middle of «Как попасть», then melts slowly into the outline
+    const dS = oE - vh * .12, dE = dS + vh * .5;            // the outline slides under «Карта и сборки»
+    const needTop = need ? rectOf(need).top : vh * 2;
+    const finalTop = finalSec ? rectOf(finalSec).top : vh;
+    const kE = finalSec ? docTop(finalSec) - vh * .92 : 1e9;
+    const dcr = dc ? rectOf(dc) : { top: vh * 2, height: 1, left: 0, width: 1 };
+    const k4 = dc ? docTop(dc) + dc.offsetHeight / 2 - vh * .55 : kE + vh;
 
-    // where it is, and which band of the screen may show it
-    let at, swoop = 0, clipTop = 0, clipBottom = vh;
-    if (s <= k2) at = mix(heroA(), joinA(), sine(clamp(s / k1)));
-    else if (s < kE) {
-      // sinks toward the top edge of «Карта и сборки» and slides under its background
-      const j0 = joinA(), t = sine(clamp((s - k2) / (vh * .55)));
-      at = { x: j0.x, y: lerp(j0.y, needTop + j0.size * .9, t), size: j0.size };
-      clipBottom = needTop;
-    } else {
-      // rises out from under the background of the Discord block, then settles where the mark lives
-      const t = clamp((s - kE) / (k4 - kE)), d0 = dcA();
-      const p0 = { x: d0.x, y: finalTop - d0.size * .9, size: d0.size * .8 };
-      at = mix(p0, d0, sine(t));
-      swoop = Math.sin(t * Math.PI);
-      clipTop = Math.max(0, finalTop);
-    }
-    size = at.size;
+    // targets; the follow is quick enough to keep up when you scroll back, but still soft
+    const g1 = clamp(s / m1End), go = phone.matches ? 0 : clamp((s - oS) / (oE - oS));
+    const gd = clamp((s - kE) / Math.max(1, k4 - kE));
+    const damp = still ? 1 : 1 - Math.exp(-dt * .011);
+    m1 += (g1 - m1) * damp; mo += (go - mo) * damp; md += (gd - md) * damp;
+    const settled = Math.abs(g1 - m1) + Math.abs(go - mo) + Math.abs(gd - md) < 1e-4;
+    if (settled) { m1 = g1; mo = go; md = gd; }
 
-    // what it is: critically damped springs, so it starts and stops softly in both directions
-    const g1 = clamp(s / k1);
-    const gs = clamp((s - k1 * .35) / (k1 * .65 + vh * .3));                 // recolour starts mid-way, ends just after «Как попасть» opens
-    const g2 = clamp((s - kE - (k4 - kE) * .15) / ((k4 - kE) * .6));        // Discord is whole before it settles, keeps its shape on the way back
-    if (still) { m1 = g1; sil = gs; m2 = g2; v1 = vs = v2 = 0; }
-    else {
-      const h = dt / 1000, w = 6.5, W = w * w;
-      v1 += (W * (g1 - m1) - 2 * w * v1) * h; m1 += v1 * h;
-      vs += (W * (gs - sil) - 2 * w * vs) * h; sil += vs * h;
-      v2 += (W * (g2 - m2) - 2 * w * v2) * h; m2 += v2 * h;
-    }
-    const settled = Math.abs(g1 - m1) + Math.abs(gs - sil) + Math.abs(g2 - m2) + Math.abs(v1) + Math.abs(vs) + Math.abs(v2) < 2e-4;
-    if (settled) { m1 = g1; sil = gs; m2 = g2; v1 = vs = v2 = 0; }
-    const M1 = clamp(m1), SL = clamp(sil), M2 = clamp(m2);
-
-    // fully under a background: draw nothing and let the GPU rest
-    const hidden = clipBottom <= at.y - at.size * .8 || clipTop >= at.y + at.size * .8 || clipBottom <= 0 || clipTop >= vh;
-    if (hidden) {
-      if (!wasHidden) { renderer.setScissorTest(false); renderer.clear(); wasHidden = true; }
-      if (!settled) frame = requestAnimationFrame(tick);
-      return;
-    }
-    wasHidden = false;
-
-    // living pixels: every cube breathes a little on its own
-    const life = (still ? 0 : 1) * .22;
-    if (M2 > 1e-4) {
-      mesh.count = P12.length;
-      P12.forEach((p, i) => {
-        const u = sine(clamp((M2 - p.delay) / .58)), b = Math.sin(u * Math.PI);
-        col.copy(p.f.sil).lerpHSL(p.t.c, u);
-        place(i, lerp(p.f.x, p.t.x, u) + p.rx * b, lerp(p.f.y, p.t.y, u) + p.ry * b, b * p.arc + life * Math.sin(clock * 1.4 + p.ph), lerp(p.f.s, p.t.s, u) * (1 - b * .2), col);
-      });
-    } else {
-      mesh.count = P01.length;
-      P01.forEach((p, i) => {
-        const u = sine(clamp((M1 - p.delay) / .58)), b = Math.sin(u * Math.PI);
-        const cu = sine(clamp((SL - p.cd) / .5));                            // colour runs over the flower as a soft wave
-        colB.copy(p.t.c).lerpHSL(p.t.sil, cu);
-        col.copy(p.f.c).lerpHSL(colB, u);
-        place(i, lerp(p.f.x, p.t.x, u), lerp(p.f.y, p.t.y, u) + b * .6 + life * .5 * Math.sin(clock * 1.1 + p.ph * 1.3), b * p.arc + life * Math.sin(clock * 1.4 + p.ph), lerp(p.f.s, p.t.s, u) * (1 - b * .1), col);
-      });
-    }
-    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
-
-    // rotation: idle sway + mouse + one full turn per transformation + your drag (with inertia)
-    if (pointer === null && (Math.abs(vx) + Math.abs(vy) > 1e-5)) { spinBy(vx * dt, vy * dt); const k = Math.exp(-dt * .0035); vx *= k; vy *= k; }
-    qNow.slerp(qUser, still ? 1 : 1 - Math.exp(-dt * .02));
+    const a = still ? 0 : 1;
     const e = still ? 1 : 1 - Math.exp(-dt * .005);
     mouseX += (aimX - mouseX) * e; mouseY += (aimY - mouseY) * e;
-    const a = still ? 0 : 1, turn = smooth(clamp(m1)) + smooth(clamp(m2));
-    eul.set(
-      a * (.13 * Math.sin(clock * .55) + mouseY * .2) + Math.sin(smooth(clamp(m1)) * Math.PI) * .3 + swoop * .3,
-      -.42 + a * (.38 * Math.sin(clock * .31 + .4) + .12 * Math.sin(clock * .83) + mouseX * .5) + turn * Math.PI * 2,
-      a * .05 * Math.sin(clock * .43) - swoop * .35,
-    );
-    qAuto.setFromEuler(eul);
-    obj.quaternion.copy(qNow).multiply(qAuto);
-    root.position.set(at.x - vw / 2, vh / 2 - at.y + a * size * .025 * Math.sin(clock * .9), 0);
-    root.scale.setScalar(at.size / SIZE * (1 + swoop * .08));
+    let spinning = settleSpin(SH, dt, still);
+    spinning = settleSpin(SD, dt, still) || spinning;
 
     renderer.setScissorTest(false); renderer.clear();
-    const top = Math.max(0, clipTop), bot = Math.min(vh, clipBottom);
-    renderer.setScissorTest(true); renderer.setScissor(0, vh - bot, vw, Math.max(0, bot - top));
-    renderer.render(scene, camera);
-    const moving = !still || !settled || pointer !== null || Math.abs(vx) + Math.abs(vy) > 1e-5;
-    if (moving) frame = requestAnimationFrame(tick);
+    let drew = false;
+
+    /* heart → poppy → outline → under the background */
+    let at = phone.matches ? heroA() : s <= dS ? heroA() : null;
+    if (!at) { const j0 = joinA(), t = sine(clamp((s - dS) / (dE - dS))); at = { x: j0.x, y: lerp(j0.y, needTop + j0.size * .9, t), size: j0.size }; }
+    const clipBottom = Math.min(vh, needTop);
+    const heartVisible = clipBottom > at.y - at.size * .8 && clipBottom > 0;
+    if (heartVisible) {
+      hMesh.count = P.length;
+      P.forEach((p, i) => {
+        const u = sine(clamp((m1 - p.delay) / .58)), b = Math.sin(u * Math.PI);
+        const melt = sine(clamp((mo - p.melt * .5) / .75));                // all cubes dim and shrink together, slightly out of step
+        col.copy(p.f.c).lerp(p.t.c, u).lerp(BG, melt * .55);
+        place(hMesh, i, lerp(p.f.x, p.t.x, u), lerp(p.f.y, p.t.y, u) + b * .6, b * p.arc, lerp(p.f.s, p.t.s, u) * (1 - b * .1) * (1 - melt), col);
+      });
+      hMesh.instanceMatrix.needsUpdate = true; hMesh.instanceColor.needsUpdate = true;
+      hMesh.visible = mo < .999;
+      lineMat.opacity = .72 * sine(clamp((mo - .1) / .8));
+      outline.visible = mo > .001;
+
+      eul.set(
+        a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(smooth(m1) * Math.PI) * .3,
+        -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + Math.sin(clamp(m1) * Math.PI) * .7,  // a soft turn away and back, never edge-on
+        a * .035 * Math.sin(clock * .41),
+      );
+      SH.auto.setFromEuler(eul);
+      hObj.quaternion.copy(SH.now).multiply(SH.auto);
+      hRoot.position.set(at.x - vw / 2, vh / 2 - at.y + a * at.size * .012 * Math.sin(clock * .8), 0);
+      hRoot.scale.setScalar(at.size / SIZE);
+      hRoot.visible = true; dRoot.visible = false;
+      renderer.setScissorTest(true); renderer.setScissor(0, vh - clipBottom, vw, clipBottom);
+      renderer.render(scene, camera);
+      drew = true;
+    }
+
+    /* Discord block: the poppy outline rises from under the background and rebuilds itself into Discord */
+    const dcVisible = !phone.matches ? md > .001 && finalTop < vh : md > .001 && finalTop < vh;
+    if (dcVisible) {
+      const d0 = fromRect(dcr, .64), t = sine(clamp(md / .45));
+      const sz = d0.size;
+      const at2 = { x: d0.x, y: lerp(finalTop - sz * .85, d0.y, t) };
+      const mb = clamp((md - .3) / .55);                          // rebuild starts once it is out from under the edge
+      P2.forEach((p, i) => {
+        const u = sine(clamp((mb - p.delay) / .55)), b = Math.sin(u * Math.PI);
+        const grow = sine(clamp((mb - p.delay * .5) / .3));
+        col.copy(p.f.c).lerp(p.t.c, u);
+        place(dMesh, i, lerp(p.f.x, p.t.x, u), lerp(p.f.y, p.t.y, u) + b * .5, b * p.arc, lerp(p.f.s, p.t.s, u) * grow, col);
+      });
+      dMesh.instanceMatrix.needsUpdate = true; dMesh.instanceColor.needsUpdate = true;
+      lineMat2.opacity = .72 * (1 - sine(clamp((mb - .05) / .4)));
+      outline2.visible = lineMat2.opacity > .002;
+      dMesh.visible = mb > .001;
+      eul.set(
+        a * (.08 * Math.sin(clock * .47 + 1) + mouseY * .14),
+        -.3 + a * (.2 * Math.sin(clock * .3 + 2) + mouseX * .36) + Math.sin(clamp(mb) * Math.PI) * .6 + .3 * sine(clamp(mb)),
+        a * .03 * Math.sin(clock * .39 + 1),
+      );
+      SD.auto.setFromEuler(eul);
+      dObj.quaternion.copy(SD.now).multiply(SD.auto);
+      dRoot.position.set(at2.x - vw / 2, vh / 2 - at2.y + a * sz * .012 * Math.sin(clock * .7 + 1), 0);
+      dRoot.scale.setScalar(sz / SIZE);
+      hRoot.visible = false; dRoot.visible = true;
+      const top = Math.max(0, finalTop);
+      renderer.setScissorTest(true); renderer.setScissor(0, 0, vw, vh - top);
+      renderer.render(scene, camera);
+      drew = true;
+    }
+
+    const moving = !still || !settled || pointer !== null || spinning;
+    if (!FILM && moving && (drew || !settled)) frame = requestAnimationFrame(tick);
   }
 
   async function start() {
     try {
-      const [heart, poppy] = await Promise.all(['assets/mc/heart_tex.png', 'assets/mc/poppy.png'].map((s) => loadImage(s).then(readPixels)));
-      const H = voxelize(heart), Pp = voxelize(poppy), D = voxelize(discordPixels(26));
-      P01 = plan(H, Pp, false); P12 = plan(Pp, D, true);
-      const maxN = Math.max(P01.length, P12.length);
-      mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), maxN);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      mesh.setColorAt(0, new THREE.Color());
-      mesh.frustumCulled = false;
-      obj.add(mesh);
+      const [heart, poppy] = await Promise.all(['assets/mc/heart_tex.png', 'assets/mc/poppy.png'].map((x) => loadImage(x).then(readPixels)));
+      const H = voxelize(heart), Pp = voxelize(poppy), Dv = voxelize(discordPixels(26));
+      P = plan(H.list, Pp.list);
+      hMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshLambertMaterial(), P.length);
+      hMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); hMesh.setColorAt(0, new THREE.Color()); hMesh.frustumCulled = false;
+      outline = new THREE.Group();
+      outline.add(new THREE.Mesh(Pp.faces, hideMat), new THREE.LineSegments(Pp.edges, lineMat));
+      hObj.add(hMesh, outline);
+      // Discord phase: the same poppy (as an outline) rebuilds into the Discord mark
+      P2 = plan(Pp.list, Dv.list, true);
+      dMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshLambertMaterial(), P2.length);
+      dMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); dMesh.setColorAt(0, new THREE.Color()); dMesh.frustumCulled = false;
+      dMesh.count = P2.length;
+      outline2 = new THREE.Group();
+      outline2.add(new THREE.Mesh(Pp.faces, hideMat), new THREE.LineSegments(Pp.edges, lineMat2));
+      dObj.add(dMesh, outline2);
     } catch (e) { document.documentElement.classList.add('no3d'); return; }
     resize(); ready = true; wake();
   }
-  // after the page has painted, so the first screen is not blocked by WebGL setup
-  if (document.readyState === 'complete') setTimeout(start, 60);
+
+  if (FILM) {
+    let t = 0;
+    window.__film = { ready: () => ready, step: (ms) => { t += ms; tick(t); } };
+    start();
+  } else if (document.readyState === 'complete') setTimeout(start, 60);
   else addEventListener('load', () => setTimeout(start, 60), { once: true });
 }
