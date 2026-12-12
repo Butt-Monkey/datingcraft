@@ -22,8 +22,8 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/scene.js?v=12130023">
-<link rel="stylesheet" href="assets/site.css?v=12130023">
+<link rel="modulepreload" href="assets/scene.js?v=12130127">
+<link rel="stylesheet" href="assets/site.css?v=12130127">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://datingcraft.ru/#site", "name": "Dating Craft", "alternateName": ["DatingCraft", "Дейтинг Крафт", "Дейтинг крафт", "Датинг Крафт", "Dating Craft Minecraft", "Майнкрафт сервер знакомств"], "url": "https://datingcraft.ru/", "inLanguage": "ru", "publisher": {"@id": "https://datingcraft.ru/#org"}}, {"@type": "Organization", "@id": "https://datingcraft.ru/#org", "name": "Dating Craft", "alternateName": ["DatingCraft", "Дейтинг Крафт", "Дейтинг крафт", "Датинг Крафт"], "url": "https://datingcraft.ru/", "logo": "https://datingcraft.ru/assets/icons/icon-512.png", "sameAs": ["https://discord.gg/dhGdzAnNj5", "https://t.me/datingcraft"]}]}
 </script>
@@ -67,7 +67,7 @@
     <div class="wrap hero-core">
       <div class="intro">
         <h1 id="hero-title" class="in-1"><span>Dating</span> <span>Craft</span></h1>
-        <div class="art-space" data-grab></div>
+        <div class="art-space"></div>
         <p class="lead in-2">Новые друзья, своя компания или любовь. Minecraft&#8209;сервер, написанный с&nbsp;нуля вокруг знакомств: своё меню и свои механики.</p>
         <div class="cta in-3">
           <a class="btn btn-main" href="apply.html">Подать заявку <svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg></a>
@@ -75,7 +75,6 @@
         </div>
       </div>
     </div>
-    <div class="hero-grab" data-grab aria-hidden="true"><img class="fallback px" src="assets/mc/heart_tex.png" width="9" height="9" alt=""></div>
   </section>
 
   <section class="join" id="join" aria-labelledby="join-title">
@@ -85,7 +84,6 @@
           <h2 id="join-title">Как попасть</h2>
           <p>Спавн открыт всем и без заявки. В мир выживания пускаем после короткой анкеты.</p>
         </div>
-        <div class="join-art" aria-hidden="true"></div>
         <ol class="steps reveal">
           <li data-turn="0">
             <span class="n">1</span>
@@ -106,6 +104,15 @@
       </div>
     </div>
   </section>
+
+  <div class="scene-track" aria-hidden="true">
+    <div class="stage" id="stage">
+      <div class="ground"></div>
+      <img class="fallback px" src="assets/mc/heart_tex.png" width="9" height="9" alt="">
+      <canvas id="scene"></canvas>
+      <div class="grab"></div>
+    </div>
+  </div>
 
 </div>
 
@@ -162,7 +169,10 @@
         <a class="btn btn-line" href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram</a>
       </div>
     </div>
-    <div class="dc-stage" id="dc-stage" data-grab="dc" role="img" aria-label="Логотип Discord из кубиков, его можно крутить"></div>
+    <div class="dc-stage" id="dc-stage" role="img" aria-label="Логотип Discord из кубиков, его можно крутить">
+      <span class="ground"></span>
+      <canvas aria-hidden="true"></canvas>
+    </div>
   </div>
 </section>
 </main>
@@ -188,8 +198,7 @@
 </footer>
 
 <div class="toast" role="status" aria-live="polite"></div>
-<canvas id="world" aria-hidden="true"></canvas>
-<script src="assets/site.js?v=12130023"></script>
-<script type="module" src="assets/scene.js?v=12130023"></script>
+<script src="assets/site.js?v=12130127"></script>
+<script type="module" src="assets/scene.js?v=12130127"></script>
 </body>
 </html>
