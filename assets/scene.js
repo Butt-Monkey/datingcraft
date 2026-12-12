@@ -1,252 +1,301 @@
-// Hero object: an original Minecraft item texture extruded pixel by pixel, the way the game draws an item in hand.
-// Cookie, cake, poppy = «друзья, своя компания или любовь» from the headline.
-// Sticky stage over hero + «Как попасть»: below the edge of the next section the item is drawn as its block outline.
+// Voxel objects made of ORIGINAL Minecraft textures (and the Discord mark at the end of the page).
+// Every opaque pixel is one cube. Switching items makes the cubes fly from one picture into the next
+// (the heart literally rebuilds itself into a poppy). Free 360° rotation with inertia, mouse parallax,
+// and in the hero the part of the object below «Как попасть» is drawn as a block outline.
 import * as THREE from './vendor/three.module.min.js';
 
-const stage = document.getElementById('stage');
-if (stage) init();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5) and (max-width: 1024px)');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (v) => v * v * (3 - 2 * v);
+const easeIO = (v) => (v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+const SIZE = 16;
 
-function init() {
-  const canvas = stage.querySelector('canvas');
-  const ground = stage.querySelector('.ground');
-  const grab = stage.querySelector('.grab');
-  const fallback = stage.querySelector('.fallback');
-  const hero = document.querySelector('.hero');
-  const join = document.querySelector('.join');
-  const titleEl = document.getElementById('scene-title');
-  const hearts = Array.from(document.querySelectorAll('.hearts img'));
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5) and (max-width: 1024px)');
+let aimX = 0, aimY = 0;
+addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  aimX = clamp(e.clientX / innerWidth) * 2 - 1;
+  aimY = clamp(e.clientY / innerHeight) * 2 - 1;
+}, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { aimX = 0; aimY = 0; });
 
-  const ITEMS = [
-    { src: 'assets/mc/cookie.png', name: 'Дружба' },
-    { src: 'assets/mc/cake.png', name: 'Компания' },
-    { src: 'assets/mc/poppy.png', name: 'Любовь' },
-  ];
-  const HEART = 'assets/mc/heart.png', EMPTY = 'assets/mc/heart_empty.png';
-
-  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-  const smooth = (v) => v * v * (3 - 2 * v);
-
-  /* ---------- state ---------- */
-  let index = 0, target = 0, switching = false, switchStart = 0;
-  let aimX = 0, aimY = 0, mouseX = 0, mouseY = 0;
-  let dragX = 0, dragY = 0, angX = 0, angY = 0, pointer = null, px0 = 0, py0 = 0, dx0 = 0, dy0 = 0;
-  let turn = 0, turnNow = 0;
-  let viewW = 0, viewH = 0, dpr = 1, clock = 0, last = 0, frame = 0, visible = true, lastTouch = performance.now();
-  let renderer = null, scene, camera, items = [];
-
-  /* ---------- controls (work even without WebGL) ---------- */
-  function select(next) {
-    target = (next + ITEMS.length) % ITEMS.length;
-    titleEl.textContent = ITEMS[target].name;
-    hearts.forEach((h, i) => { h.src = i <= target ? HEART : EMPTY; });
-    if (fallback) fallback.src = ITEMS[target].src;
-    if (!renderer || reduce.matches) { index = target; switching = false; }
-    else { switchStart = performance.now(); switching = true; }
-    wake();
+/* ---------- pixels → voxels ---------- */
+function loadImage(src) {
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+}
+function readPixels(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+}
+// the Discord mark, rasterised onto a small pixel grid so it lives in the same voxel world
+function discordPixels(cols = 26) {
+  const P = 'M60.1 4.9A58.5 58.5 0 0 0 45.6.4a40.8 40.8 0 0 0-2 3.8 54 54 0 0 0-16.2 0A37.4 37.4 0 0 0 25.5.4 58.4 58.4 0 0 0 10.9 4.9C1.6 18.7-1 32.2.3 45.5a58.8 58.8 0 0 0 17.8 9 42 42 0 0 0 3.6-5.9 38.7 38.7 0 0 1-5.6-2.7l1.4-1.1a42 42 0 0 0 35.9 0l1.4 1.1a36.3 36.3 0 0 1-5.6 2.7 47.2 47.2 0 0 0 3.6 5.9 58.6 58.6 0 0 0 17.8-9c1.5-15.3-2.5-28.7-10.5-40.6ZM23.7 37.4c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Z';
+  const rows = Math.round(cols * 55 / 71), k = cols / 71, SS = 4;
+  const c = document.createElement('canvas'); c.width = cols * SS; c.height = rows * SS;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.scale(k * SS, k * SS); g.fill(new Path2D(P));
+  const big = g.getImageData(0, 0, c.width, c.height).data;
+  const d = new Uint8ClampedArray(cols * rows * 4);
+  const shade = [[0x6b, 0x77, 0xf5], [0x58, 0x65, 0xf2], [0x47, 0x52, 0xc4]];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    let a = 0;
+    for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) a += big[((y * SS + j) * c.width + x * SS + i) * 4 + 3];
+    if (a / (SS * SS) < 128) continue;
+    const t = y / rows < .3 ? 0 : y / rows > .78 ? 2 : 1, o = (y * cols + x) * 4;
+    d[o] = shade[t][0]; d[o + 1] = shade[t][1]; d[o + 2] = shade[t][2]; d[o + 3] = 255;
   }
-  document.getElementById('scene-prev').addEventListener('click', () => { lastTouch = performance.now(); select(target - 1); });
-  document.getElementById('scene-next').addEventListener('click', () => { lastTouch = performance.now(); select(target + 1); });
+  return { w: cols, h: rows, d };
+}
 
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || pointer !== null) return;
-    aimX = clamp(e.clientX / innerWidth) * 2 - 1;
-    aimY = clamp(e.clientY / innerHeight) * 2 - 1;
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { aimX = 0; aimY = 0; });
+function voxelize({ w, h, d }) {
+  const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const s = SIZE / Math.max(x1 - x0 + 1, y1 - y0 + 1);
+  const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
+  const list = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!solid(x, y)) continue;
+    const i = (y * w + x) * 4;
+    list.push({ x: (x + .5 - cx) * s, y: (cy - y - .5) * s, s, c: new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace) });
+  }
+  // outline geometry (exposed faces only, so the edges follow the silhouette and the steps)
+  const pos = [];
+  const Z = s / 2;
+  const quad = (a, b, c, e) => { for (const p of [a, b, c, a, c, e]) pos.push(...p); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!solid(x, y)) continue;
+    const X0 = (x - cx) * s, X1 = X0 + s, Y1 = (cy - y) * s, Y0 = Y1 - s;
+    quad([X0, Y0, Z], [X1, Y0, Z], [X1, Y1, Z], [X0, Y1, Z]);
+    quad([X1, Y0, -Z], [X0, Y0, -Z], [X0, Y1, -Z], [X1, Y1, -Z]);
+    if (!solid(x - 1, y)) quad([X0, Y0, -Z], [X0, Y0, Z], [X0, Y1, Z], [X0, Y1, -Z]);
+    if (!solid(x + 1, y)) quad([X1, Y0, Z], [X1, Y0, -Z], [X1, Y1, -Z], [X1, Y1, Z]);
+    if (!solid(x, y - 1)) quad([X0, Y1, Z], [X1, Y1, Z], [X1, Y1, -Z], [X0, Y1, -Z]);
+    if (!solid(x, y + 1)) quad([X0, Y0, -Z], [X1, Y0, -Z], [X1, Y0, Z], [X0, Y0, Z]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return { list, faces: g, edges: new THREE.EdgesGeometry(g, 30) };
+}
 
+/* ---------- one view = one canvas ---------- */
+export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9 }) {
+  const canvas = stage.querySelector('canvas');
+  const grab = stage.querySelector('.grab') || stage;
+  const ground = stage.querySelector('.ground');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  catch (e) { stage.classList.add('no3d'); return null; }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(26, 1, 1, 500);
+  // neutral white light like the game: the face toward you shows the texture's true colours,
+  // top/sides fall off in steps the way Minecraft shades a held item
+  scene.add(new THREE.AmbientLight(0xffffff, Math.PI * .52));
+  const key = new THREE.DirectionalLight(0xffffff, Math.PI * .5); key.position.set(-3, 5, 9); scene.add(key);
+  const back = new THREE.DirectionalLight(0xffffff, Math.PI * .28); back.position.set(3, 4, -9); scene.add(back);
+
+  const root = new THREE.Group(); scene.add(root);
+  let items = [], mesh = null, outlines = [];
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xf1ebe3, transparent: true, opacity: .7 });
+  const hideMat = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const dummy = new THREE.Object3D();
+
+  // state
+  let index = 0, target = 0, morph = null, viewW = 0, viewH = 0, dpr = 1, clock = 0, last = 0, frame = 0, visible = true;
+  let mouseX = 0, mouseY = 0, lastTouch = performance.now(), lastSwitch = performance.now();
+  const qUser = new THREE.Quaternion(), qNow = new THREE.Quaternion(), qAuto = new THREE.Quaternion(), tmpQ = new THREE.Quaternion();
+  const eul = new THREE.Euler(0, 0, 0, 'YXZ'), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
+  let pointer = null, lx = 0, ly = 0, vx = 0, vy = 0, lt = 0;
+
+  /* drag = trackball around the screen axes, so it flips fully up/down and sideways, with inertia */
+  function spinBy(dx, dy) {
+    tmpQ.setFromAxisAngle(AY, dx); qUser.premultiply(tmpQ);
+    tmpQ.setFromAxisAngle(AX, dy); qUser.premultiply(tmpQ);
+  }
   grab.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    pointer = e.pointerId; px0 = e.clientX; py0 = e.clientY; dx0 = dragX; dy0 = dragY;
-    grab.setPointerCapture(e.pointerId); lastTouch = performance.now();
+    pointer = e.pointerId; lx = e.clientX; ly = e.clientY; lt = performance.now(); vx = vy = 0;
+    grab.setPointerCapture(e.pointerId); lastTouch = lt; wake();
   });
   grab.addEventListener('pointermove', (e) => {
     if (e.pointerId !== pointer) return;
-    const k = 4.4 / Math.max(320, viewW);
-    dragX = dx0 + (e.clientX - px0) * k;
-    dragY = clamp(dy0 + (e.clientY - py0) * k, -1.1, 1.1);
-    lastTouch = performance.now();
+    const k = 5.2 / Math.max(320, viewW), now = performance.now(), dt = Math.max(8, now - lt);
+    const dx = (e.clientX - lx) * k, dy = (e.clientY - ly) * k;
+    spinBy(dx, dy);
+    vx = vx * .5 + (dx / dt) * .5; vy = vy * .5 + (dy / dt) * .5;
+    lx = e.clientX; ly = e.clientY; lt = now; lastTouch = now; wake();
   });
-  const endDrag = (e) => {
-    if (e.pointerId !== pointer) return;
-    pointer = null;
-    if (grab.hasPointerCapture(e.pointerId)) grab.releasePointerCapture(e.pointerId);
-  };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => grab.addEventListener(t, endDrag));
+  const end = (e) => { if (e.pointerId !== pointer) return; pointer = null; if (grab.hasPointerCapture(e.pointerId)) grab.releasePointerCapture(e.pointerId); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => grab.addEventListener(t, end));
 
-  // hovering a step turns the object a little, like the accordion in a studio site
-  document.querySelectorAll('.steps li[data-turn]').forEach((li) => {
-    li.addEventListener('pointerenter', () => { turn = Number(li.dataset.turn) * .9; });
-    li.addEventListener('focusin', () => { turn = Number(li.dataset.turn) * .9; });
-  });
-
-  /* ---------- geometry from pixels ---------- */
-  function loadImage(src) {
-    return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  function setInstance(i, x, y, z, s, c) {
+    dummy.position.set(x, y, z); dummy.scale.setScalar(Math.max(.0001, s)); dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); mesh.setColorAt(i, c);
   }
-  function pixels(img) {
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-    return { w: img.width, h: img.height, d: g.getImageData(0, 0, img.width, img.height).data };
+  function showStatic(k) {
+    const L = items[k].list;
+    mesh.count = L.length;
+    L.forEach((v, i) => setInstance(i, v.x, v.y, 0, v.s, v.c));
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
   }
-  function extrude({ w, h, d }) {
-    const pos = [], nor = [], col = [];
-    const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127;
-    const color = new THREE.Color();
-    const Z = .5;
-    function quad(a, b, c, e, n, rgb) {
-      for (const p of [a, b, c, a, c, e]) { pos.push(...p); nor.push(...n); col.push(rgb.r, rgb.g, rgb.b); }
+  // pair cubes top-to-bottom: the top of the heart becomes the petals, its tip becomes the stem
+  function plan(a, b) {
+    const A = items[a].list.slice().sort((p, q) => q.y - p.y || p.x - q.x);
+    const B = items[b].list.slice().sort((p, q) => q.y - p.y || p.x - q.x);
+    const N = Math.max(A.length, B.length), pairs = [];
+    for (let i = 0; i < N; i++) {
+      const f = A[Math.floor(i * A.length / N)], t = B[Math.floor(i * B.length / N)];
+      pairs.push({ f, t, delay: (1 - (f.y + SIZE / 2) / SIZE) * .28 + Math.random() * .12, arc: (Math.random() * .9 + .4) * (Math.random() < .5 ? -1 : 1) * 7, col: new THREE.Color() });
     }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (!solid(x, y)) continue;
-      const i = (y * w + x) * 4;
-      color.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace);
-      const x0 = x - w / 2, x1 = x0 + 1, y1 = h / 2 - y, y0 = y1 - 1;
-      quad([x0, y0, Z], [x1, y0, Z], [x1, y1, Z], [x0, y1, Z], [0, 0, 1], color);
-      quad([x1, y0, -Z], [x0, y0, -Z], [x0, y1, -Z], [x1, y1, -Z], [0, 0, -1], color);
-      if (!solid(x - 1, y)) quad([x0, y0, -Z], [x0, y0, Z], [x0, y1, Z], [x0, y1, -Z], [-1, 0, 0], color);
-      if (!solid(x + 1, y)) quad([x1, y0, Z], [x1, y0, -Z], [x1, y1, -Z], [x1, y1, Z], [1, 0, 0], color);
-      if (!solid(x, y - 1)) quad([x0, y1, Z], [x1, y1, Z], [x1, y1, -Z], [x0, y1, -Z], [0, 1, 0], color);
-      if (!solid(x, y + 1)) quad([x0, y0, -Z], [x1, y0, -Z], [x1, y0, Z], [x0, y0, Z], [0, -1, 0], color);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.computeBoundingBox();
-    const c = new THREE.Vector3(); g.boundingBox.getCenter(c); g.translate(-c.x, -c.y, 0);
-    return g;
+    return pairs;
   }
 
-  const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0 });
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xf1ebe3, transparent: true, opacity: .7 });
-  const hideMat = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-
-  function build(pix) {
-    const geo = extrude(pix);
-    const group = new THREE.Group();
-    const solid = new THREE.Mesh(geo, solidMat);
-    const occluder = new THREE.Mesh(geo, hideMat);
-    const outline = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), lineMat);
-    group.add(solid, occluder, outline);
-    group.visible = false;
-    scene.add(group);
-    return { group, solid, occluder, outline };
-  }
-
-  /* ---------- renderer ---------- */
-  async function start() {
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    } catch (e) { renderer = null; }
-    if (!renderer) { stage.classList.add('no3d'); return; }
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x000000, 0);
-    renderer.autoClear = false;
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(26, 1, 1, 400);
-    scene.add(new THREE.HemisphereLight(0xfff3e8, 0x2b211d, 2.2));
-    const key = new THREE.DirectionalLight(0xffe6cc, 2.6); key.position.set(-6, 9, 10); scene.add(key);
-    const rim = new THREE.DirectionalLight(0xe48593, 2.2); rim.position.set(8, -2, -7); scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xfff3e8, .6); fill.position.set(6, 2, 8); scene.add(fill);
-    try {
-      const imgs = await Promise.all(ITEMS.map((it) => loadImage(it.src)));
-      items = imgs.map((im) => build(pixels(im)));
-    } catch (e) { renderer = null; stage.classList.add('no3d'); return; }
-    layout();
+  function select(next) {
+    if (!items.length || morph) return;
+    target = (next + items.length) % items.length;
+    lastSwitch = performance.now();
+    if (onSelect) onSelect(target);
+    if (reduce.matches || target === index) { index = target; morph = null; showStatic(index); wake(); return; }
+    morph = { from: index, to: target, start: performance.now(), pairs: plan(index, target) };
+    mesh.count = morph.pairs.length;
     wake();
   }
 
+  async function start() {
+    try {
+      const pix = await Promise.all(sources.map((s) => (typeof s === 'function' ? s() : loadImage(s).then(readPixels))));
+      items = pix.map(voxelize);
+    } catch (e) { stage.classList.add('no3d'); return; }
+    const maxN = Math.max(...items.map((it) => it.list.length)) * 1;
+    mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), maxN);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.setColorAt(0, new THREE.Color());
+    root.add(mesh);
+    outlines = items.map((it) => {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(it.faces, hideMat), new THREE.LineSegments(it.edges, lineMat));
+      g.visible = false; root.add(g); return g;
+    });
+    showStatic(0);
+    stage.classList.add('ready');
+    layout(); wake();
+  }
+
   function layout() {
-    if (!renderer) return;
     const w = Math.max(1, Math.round(stage.clientWidth)), h = Math.max(1, Math.round(stage.clientHeight));
     const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h)));
     if (w === viewW && h === viewH && ratio === dpr) return;
     viewW = w; viewH = h; dpr = ratio;
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const t = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fitH = phone.matches ? .74 : .56, fitW = phone.matches ? .66 : .62;
-    camera.position.set(0, 0, Math.max(16 / (fitH * t), 16 / (fitW * camera.aspect * t)));
+    const fh = phone.matches ? fitPhone : fit;
+    camera.position.set(0, 0, Math.max(SIZE / (fh * t), SIZE / (Math.min(.9, fh * 1.12) * camera.aspect * t)));
     camera.updateProjectionMatrix();
   }
-  window.addEventListener('stage-moved', () => { viewW = 0; layout(); wake(); });
+  addEventListener('stage-moved', () => { viewW = 0; layout(); wake(); });
   if ('ResizeObserver' in window) new ResizeObserver(() => { layout(); wake(); }).observe(stage);
-  else window.addEventListener('resize', () => { layout(); wake(); });
-
-  /* ---------- loop ---------- */
-  function wake() { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) wake(); }, { rootMargin: '80px' }).observe(stage);
-  }
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) wake(); }, { rootMargin: '80px' }).observe(stage);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else { last = 0; wake(); } });
-  window.addEventListener('scroll', wake, { passive: true });
+  addEventListener('scroll', wake, { passive: true });
+
+  function wake() { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); }
 
   function tick(now) {
     frame = 0;
-    if (!renderer || !items.length || document.hidden) return;
+    if (!mesh || document.hidden) return;
     const still = reduce.matches;
     const dt = last ? Math.min(48, now - last) : 16.7; last = now;
     if (!still) clock += dt * .001;
 
-    // the edge of «Как попасть» inside the stage, in CSS px from the top of the stage
-    const sr = stage.getBoundingClientRect();
-    const edge = phone.matches || !join ? viewH : Math.round(clamp(join.getBoundingClientRect().top - sr.top, 0, viewH));
-    const progress = smooth(clamp(1 - edge / viewH));
-    const heroScroll = phone.matches && hero ? clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight)) : 0;
+    const edge = edgeFn ? edgeFn(viewH) : viewH;
+    const progress = edgeFn ? smooth(clamp(1 - edge / viewH)) : 0;
+    const r = stage.getBoundingClientRect();
+    const through = clamp(1 - (r.top + r.height / 2) / innerHeight); // 0 → 1 as the stage crosses the screen
 
-    // slow auto-advance while nobody touches it and the hero is on screen
-    if (!still && !switching && progress < .05 && now - lastTouch > 7000 && now - switchStart > 6500) select(target + 1);
+    if (autoEvery && !still && !morph && progress < .05 && now - lastTouch > 7000 && now - lastSwitch > autoEvery) select(target + 1);
 
+    // inertia after a fling
+    if (pointer === null && (Math.abs(vx) > 1e-5 || Math.abs(vy) > 1e-5)) {
+      spinBy(vx * dt, vy * dt);
+      const k = Math.exp(-dt * .0035); vx *= k; vy *= k;
+    }
+    qNow.slerp(qUser, still ? 1 : 1 - Math.exp(-dt * .014));
     const ease = still ? 1 : 1 - Math.exp(-dt * .005);
-    const dragEase = still ? 1 : 1 - Math.exp(-dt * .012);
     mouseX += (aimX - mouseX) * ease; mouseY += (aimY - mouseY) * ease;
-    angX += (dragX - angX) * dragEase; angY += (dragY - angY) * dragEase;
-    turnNow += (turn - turnNow) * ease;
 
-    let scale = 1, spin = 0;
-    if (switching) {
-      const u = clamp((now - switchStart) / 820);
-      if (u < .43) { const q = smooth(u / .43); scale = 1 - q * .996; spin = q * 1.2; }
-      else { index = target; const q = smooth((u - .43) / .57); scale = .004 + q * .996; spin = (q - 1) * 1.2; }
-      if (u >= 1) { index = target; switching = false; }
+    let spin = 0;
+    if (morph) {
+      const T = clamp((now - morph.start) / 1500);
+      spin = Math.sin(T * Math.PI) * .9;
+      morph.pairs.forEach((p, i) => {
+        const u = easeIO(clamp((T - p.delay) / .6));
+        const z = Math.sin(u * Math.PI) * p.arc;
+        const s = p.f.s + (p.t.s - p.f.s) * u;
+        p.col.copy(p.f.c).lerp(p.t.c, u);
+        setInstance(i, p.f.x + (p.t.x - p.f.x) * u, p.f.y + (p.t.y - p.f.y) * u + Math.sin(u * Math.PI) * 1.5, z, s * (1 - Math.sin(u * Math.PI) * .25), p.col);
+      });
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+      if (T >= 1) { index = morph.to; morph = null; showStatic(index); }
     }
 
     const a = still ? 0 : 1;
-    const rx = angY + a * (.09 * Math.sin(clock * .5) + mouseY * .16) + progress * .42 + heroScroll * .5;
-    const ry = angX - .42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + progress * 2.6 + turnNow * progress + heroScroll * 1.2 + spin;
-    const rz = a * .035 * Math.sin(clock * .41) - progress * .16 + spin * .3;
-    const lift = a * .35 * Math.sin(clock * .8);
+    eul.set(
+      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + progress * .42 + (edgeFn ? 0 : (through - .5) * .5),
+      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + progress * 2.6 + (edgeFn ? 0 : (through - .5) * 1.6) + spin,
+      a * .035 * Math.sin(clock * .41) - progress * .16,
+    );
+    qAuto.setFromEuler(eul);
+    root.quaternion.copy(qNow).multiply(qAuto);
+    root.scale.setScalar(1 - progress * .12);
+    root.position.set(0, (phone.matches ? 0 : lift) + a * .35 * Math.sin(clock * .8), 0);
+    if (ground) ground.style.opacity = String((1 - progress) * .9);
 
-    items.forEach((it, i) => {
-      const on = i === index;
-      it.group.visible = on;
-      if (!on) return;
-      it.group.rotation.set(rx, ry, rz, 'YXZ');
-      it.group.scale.setScalar(scale * (1 - progress * .12));
-      it.group.position.set(0, (phone.matches ? .2 : .9) + lift, 0);
-    });
-    if (ground) ground.style.opacity = String((1 - progress) * scale * .9);
-
-    renderer.setScissorTest(false);
-    renderer.clear();
-    renderer.setScissorTest(true);
-    const it = items[index];
-    if (edge > 0) {            // above the edge: the real item
-      it.solid.visible = true; it.occluder.visible = false; it.outline.visible = false;
-      renderer.setScissor(0, viewH - edge, viewW, edge);
-      renderer.render(scene, camera);
+    renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true);
+    if (edge > 0) {
+      mesh.visible = true; outlines.forEach((o) => { o.visible = false; });
+      renderer.setScissor(0, viewH - edge, viewW, edge); renderer.render(scene, camera);
     }
-    if (edge < viewH) {        // below it: the outline you see when you look at a block
-      it.solid.visible = false; it.occluder.visible = true; it.outline.visible = true;
-      renderer.setScissor(0, 0, viewW, viewH - edge);
-      renderer.render(scene, camera);
+    if (edge < viewH) {
+      mesh.visible = false; outlines.forEach((o, i) => { o.visible = i === (morph ? morph.to : index); });
+      renderer.setScissor(0, 0, viewW, viewH - edge); renderer.render(scene, camera);
     }
-
-    if (visible && (!still || switching)) frame = requestAnimationFrame(tick);
+    const moving = !still || morph || pointer !== null || Math.abs(vx) > 1e-5 || Math.abs(vy) > 1e-5;
+    if (visible && moving) frame = requestAnimationFrame(tick);
   }
 
   start();
+  return { select: (n) => { lastTouch = performance.now(); select(n); }, next: () => { lastTouch = performance.now(); select(target + 1); }, prev: () => { lastTouch = performance.now(); select(target - 1); } };
 }
+
+/* ---------- hero ---------- */
+const heroStage = document.getElementById('stage');
+if (heroStage) {
+  const join = document.querySelector('.join');
+  const hearts = Array.from(document.querySelectorAll('.scene-dots img'));
+  const fallback = heroStage.querySelector('.fallback');
+  const SRC = ['assets/mc/heart_tex.png', 'assets/mc/poppy.png', 'assets/mc/cake.png', 'assets/mc/cookie.png'];
+  const view = createView(heroStage, {
+    sources: SRC,
+    autoEvery: 6500,
+    edgeFn: (vh) => (phone.matches || !join ? vh : Math.round(clamp(join.getBoundingClientRect().top - heroStage.getBoundingClientRect().top, 0, vh))),
+    onSelect: (k) => {
+      hearts.forEach((h, i) => { h.src = i === k ? 'assets/mc/heart.svg' : 'assets/mc/heart_empty.svg'; });
+      if (fallback) fallback.src = SRC[k];
+    },
+  });
+  if (view) {
+    document.getElementById('scene-prev').addEventListener('click', view.prev);
+    document.getElementById('scene-next').addEventListener('click', view.next);
+  }
+}
+
+/* ---------- Discord mark at the end ---------- */
+const dcStage = document.getElementById('dc-stage');
+if (dcStage) createView(dcStage, { sources: [() => discordPixels(26)], fit: .62, fitPhone: .66, lift: 0 });

@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://datingcraft.ru/packs.html">
 <meta property="og:image" content="https://datingcraft.ru/assets/og.png">
 <link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12122210">
+<link rel="stylesheet" href="assets/site.css?v=1042427634">
 <style>
   .packs-page main { padding: 152px 0 var(--sec); position: relative; }
   .packs-page h1 { margin: 12px 0 0; font-size: clamp(44px, 6vw, 80px); line-height: 1; font-weight: 600; letter-spacing: -.045em; }
@@ -34,9 +34,20 @@
   .how kbd { font: inherit; font-size: 14px; padding: 2px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text); }
   .note2 { margin-top: 40px; color: var(--muted); font-size: 15px; max-width: 680px; }
   .note2 a { color: var(--pink); }
+  .extra { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px 48px; }
+  .extra-head b { display: block; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .extra-head span { display: block; margin-top: 8px; color: var(--text-2); font-size: 15px; max-width: 340px; }
+  .extra-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .extra-list a { position: relative; display: block; padding: 16px 52px 16px 16px; border-radius: var(--r); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .16s, box-shadow .16s; }
+  .extra-list b { display: block; font-weight: 500; }
+  .extra-list small { display: block; margin-top: 2px; font-size: 14px; color: var(--text-2); }
+  .extra-list .go { position: absolute; right: 16px; top: 16px; color: var(--muted); transition: color .16s, transform .2s var(--ease); }
+  .extra-list .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .extra-list a:hover { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); } .extra-list a:hover .go { color: var(--rose); transform: translate(2px, -2px); } }
   @media (max-width: 760px) {
     .pk-row { grid-template-columns: 1fr; padding: 32px 0; }
     .pk-dl { justify-items: start; }
+    .extra, .extra-list { grid-template-columns: 1fr; }
     .how .steps li { grid-template-columns: 36px minmax(0, 1fr); }
   }
 </style>
@@ -44,7 +55,7 @@
 <body class="packs-page">
 <header class="top solid">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart.png" width="18" height="18" alt="">Dating Craft</a>
+    <a class="logo" href="./" aria-label="Dating Craft, на главную"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt="">Dating Craft</a>
     <a class="btn btn-line btn-sm" href="./">На главную</a>
   </div>
 </header>
@@ -79,7 +90,15 @@
         </div>
       </div>
     </div>
-    <p class="note2">Ещё четыре мода (Entity Culling, 3D Skin Layers, Not Enough Animations, LambDynamicLights) авторы просят качать только у них. Ссылки лежат в архиве полной сборки, в файле «по желанию». В .mrpack они уже есть.</p>
+    <div class="extra">
+      <div class="extra-head"><b>По желанию, к полной сборке</b><span>В .mrpack уже внутри. Для ZIP скачай и положи в ту же папку mods: авторы разрешают раздавать их только со своих страниц</span></div>
+      <div class="extra-list">
+        <a href="https://modrinth.com/mod/entityculling" target="_blank" rel="noopener"><b>Entity Culling</b><small>ещё FPS: не рисует то, чего не видно</small><span class="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
+        <a href="https://modrinth.com/mod/3dskinlayers" target="_blank" rel="noopener"><b>3D Skin Layers</b><small>объёмные скины</small><span class="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
+        <a href="https://modrinth.com/mod/not-enough-animations" target="_blank" rel="noopener"><b>Not Enough Animations</b><small>живые анимации от третьего лица</small><span class="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
+        <a href="https://modrinth.com/mod/lambdynamiclights" target="_blank" rel="noopener"><b>LambDynamicLights</b><small>свет от факела в руке</small><span class="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
+      </div>
+    </div>
 
     <section class="how" id="install">
       <div class="label">Установка</div>
@@ -97,12 +116,22 @@
 
 <footer class="foot">
   <div class="wrap">
-    <span>Dating Craft, 2026</span>
-    <a href="./#rules">Правила</a>
-    <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>
-    <span class="sp">Не связан с Mojang и Microsoft</span>
+    <div class="foot-top">
+      <a class="logo" href="./"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt="">Dating Craft</a>
+      <a href="apply.html">Заявка</a>
+      <a href="map.html">Карта</a>
+      <a href="packs.html">Сборки</a>
+      <a href="./#rules">Правила</a>
+      <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>
+      <a href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram</a>
+    </div>
+    <div class="foot-bottom">
+      <span>Dating Craft, 2026</span>
+      <span>Адрес сервера: datingcraft.ru</span>
+      <span class="sp">Не связан с Mojang и Microsoft</span>
+    </div>
   </div>
 </footer>
-<script src="assets/site.js?v=12122210"></script>
+<script src="assets/site.js?v=1042427634"></script>
 </body>
 </html>
