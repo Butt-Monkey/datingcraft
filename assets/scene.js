@@ -81,7 +81,7 @@ function voxelize({ w, h, d }) {
 }
 
 /* ---------- one view = one canvas ---------- */
-export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9 }) {
+export function createView(stage, { sources, edgeFn = null, morphFn = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9 }) {
   const canvas = stage.querySelector('canvas');
   const grab = stage.querySelector('.grab') || stage;
   const ground = stage.querySelector('.ground');
@@ -107,7 +107,7 @@ export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone 
   const dummy = new THREE.Object3D();
 
   // state
-  let index = 0, target = 0, morph = null, viewW = 0, viewH = 0, dpr = 1, clock = 0, last = 0, frame = 0, visible = true;
+  let index = 0, target = 0, morph = null, scrollPairs = null, lastM = -1, viewW = 0, viewH = 0, dpr = 1, clock = 0, last = 0, frame = 0, visible = true;
   let mouseX = 0, mouseY = 0, lastTouch = performance.now(), lastSwitch = performance.now();
   const qUser = new THREE.Quaternion(), qNow = new THREE.Quaternion(), qAuto = new THREE.Quaternion(), tmpQ = new THREE.Quaternion();
   const eul = new THREE.Euler(0, 0, 0, 'YXZ'), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
@@ -182,7 +182,8 @@ export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone 
       g.add(new THREE.Mesh(it.faces, hideMat), new THREE.LineSegments(it.edges, lineMat));
       g.visible = false; root.add(g); return g;
     });
-    showStatic(0);
+    if (morphFn && items.length > 1) { scrollPairs = plan(0, 1); mesh.count = scrollPairs.length; }
+    else showStatic(0);
     stage.classList.add('ready');
     layout(); wake();
   }
@@ -231,6 +232,22 @@ export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone 
     mouseX += (aimX - mouseX) * ease; mouseY += (aimY - mouseY) * ease;
 
     let spin = 0;
+    if (scrollPairs) {
+      // the heart rebuilds itself into a poppy as you scroll, and back when you scroll up
+      const m = clamp(morphFn());
+      spin = Math.sin(m * Math.PI) * .9;
+      index = m < .5 ? 0 : 1;
+      if (Math.abs(m - lastM) > 1e-4) {
+        lastM = m;
+        scrollPairs.forEach((p, i) => {
+          const u = easeIO(clamp((m - p.delay) / .6));
+          const lift = Math.sin(u * Math.PI);
+          p.col.copy(p.f.c).lerp(p.t.c, u);
+          setInstance(i, p.f.x + (p.t.x - p.f.x) * u, p.f.y + (p.t.y - p.f.y) * u + lift * 1.5, lift * p.arc, (p.f.s + (p.t.s - p.f.s) * u) * (1 - lift * .25), p.col);
+        });
+        mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+      }
+    }
     if (morph) {
       const T = clamp((now - morph.start) / 1500);
       spin = Math.sin(T * Math.PI) * .9;
@@ -247,8 +264,8 @@ export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone 
 
     const a = still ? 0 : 1;
     eul.set(
-      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + progress * .42 + (edgeFn ? 0 : (through - .5) * .5),
-      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + progress * 2.6 + (edgeFn ? 0 : (through - .5) * 1.6) + spin,
+      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(progress * Math.PI) * .35 + (edgeFn ? 0 : (through - .5) * .5),
+      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + progress * Math.PI * 2 + (edgeFn ? 0 : (through - .5) * 1.6) + spin,
       a * .035 * Math.sin(clock * .41) - progress * .16,
     );
     qAuto.setFromEuler(eul);
@@ -274,26 +291,19 @@ export function createView(stage, { sources, edgeFn = null, fit = .56, fitPhone 
   return { select: (n) => { lastTouch = performance.now(); select(n); }, next: () => { lastTouch = performance.now(); select(target + 1); }, prev: () => { lastTouch = performance.now(); select(target - 1); } };
 }
 
-/* ---------- hero ---------- */
+/* ---------- hero: Minecraft heart → poppy on scroll ---------- */
 const heroStage = document.getElementById('stage');
 if (heroStage) {
   const join = document.querySelector('.join');
-  const hearts = Array.from(document.querySelectorAll('.scene-dots img'));
-  const fallback = heroStage.querySelector('.fallback');
-  const SRC = ['assets/mc/heart_tex.png', 'assets/mc/poppy.png', 'assets/mc/cake.png', 'assets/mc/cookie.png'];
-  const view = createView(heroStage, {
-    sources: SRC,
-    autoEvery: 6500,
+  const hero = document.querySelector('.hero');
+  createView(heroStage, {
+    sources: ['assets/mc/heart_tex.png', 'assets/mc/poppy.png'],
     edgeFn: (vh) => (phone.matches || !join ? vh : Math.round(clamp(join.getBoundingClientRect().top - heroStage.getBoundingClientRect().top, 0, vh))),
-    onSelect: (k) => {
-      hearts.forEach((h, i) => { h.src = i === k ? 'assets/mc/heart.svg' : 'assets/mc/heart_empty.svg'; });
-      if (fallback) fallback.src = SRC[k];
+    morphFn: () => {
+      const h = hero ? hero.offsetHeight : innerHeight;
+      return phone.matches ? (scrollY - h * .06) / (h * .4) : (scrollY - h * .02) / (h * .3);
     },
   });
-  if (view) {
-    document.getElementById('scene-prev').addEventListener('click', view.prev);
-    document.getElementById('scene-next').addEventListener('click', view.next);
-  }
 }
 
 /* ---------- Discord mark at the end ---------- */

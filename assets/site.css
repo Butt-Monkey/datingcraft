@@ -1,4 +1,4 @@
-@import url("fonts.css?v=12122245");
+@import url("fonts.css?v=12122256");
 
 /* Dating Craft · one system.
    Warm dark ramp, one accent = the rose of the brand heart (same as the Discord/Telegram avatar),
@@ -154,16 +154,11 @@ h1, h2, h3, p { margin: 0; }
 
 .rules { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); counter-reset: r; }
 .rules li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line-2); font-size: clamp(19px, 1.8vw, 24px); letter-spacing: -.015em; line-height: 1.35; color: var(--text-2); cursor: default; transition: color .3s var(--ease); }
-.rules li::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--rose); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+.rules li::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--rose); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
 .rules .n { position: relative; width: 20px; height: 20px; font-size: 15px; color: var(--muted); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.rules .n b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 400; transition: opacity .25s, transform .35s var(--ease); }
-.rules .n img { position: absolute; inset: 1px; width: 18px; height: 18px; opacity: 0; transform: scale(.4) rotate(-20deg); transition: opacity .25s, transform .45s cubic-bezier(.34, 1.56, .64, 1); }
-.rules .t { display: inline-block; transition: transform .45s var(--ease); }
-.rules li.on { color: var(--text); }
-.rules li.on::after { transform: scaleX(1); }
-.rules li.on .n b { opacity: 0; transform: scale(.5); }
-.rules li.on .n img { opacity: 1; transform: none; }
-.rules li.on .t { transform: translateX(8px); }
+.rules .n b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 400; transition: opacity .18s var(--ease), transform .3s var(--ease); }
+.rules .n img { position: absolute; inset: 1px; width: 18px; height: 18px; opacity: 0; transform: scale(.4) rotate(-20deg); transition: opacity .18s var(--ease), transform .3s var(--ease); }
+.rules .t { display: inline-block; transition: transform .3s var(--ease); }
 
 /* ---------- final ---------- */
 .final { position: relative; overflow: hidden; padding: var(--sec) 0; background: var(--bg-2); border-top: 1px solid var(--line); }
@@ -173,9 +168,6 @@ h1, h2, h3, p { margin: 0; }
 .dc-stage:active { cursor: grabbing; }
 .dc-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dc-stage .ground { top: 80%; }
-.hpbar { display: flex; gap: 4px; margin-bottom: 40px; }
-.hpbar img { width: clamp(20px, 2.2vw, 28px); height: auto; aspect-ratio: 1; transition: transform .25s var(--ease); }
-.hpbar img.pop { transform: scale(1.25); }
 .final p { margin-top: 24px; color: var(--text-2); font-size: 18px; max-width: 420px; }
 .final .cta { margin-top: 40px; }
 
@@ -270,7 +262,6 @@ h1, h2, h3, p { margin: 0; }
   .scene-ctl { gap: 6px; }
   .final-in { grid-template-columns: 1fr; }
   .dc-stage { order: -1; height: 240px; margin: -24px 0 8px; }
-  .final .hpbar { margin-bottom: 24px; }
   .scroll-link span:last-child { display: none; }
   .scene-name { min-width: 0; margin-right: 6px; gap: 10px; }
   .hearts img { width: 16px; height: 16px; }

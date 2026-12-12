@@ -67,37 +67,6 @@
   place();
   phone.addEventListener('change', place);
 
-  /* ---------- ten HUD hearts fill up as you reach the end of the page ---------- */
-  var bar = $('.hpbar');
-  if (bar) {
-    var cells = [];
-    for (var i = 0; i < 10; i++) { var im = new Image(); im.className = 'px'; im.alt = ''; im.width = 9; im.height = 9; im.src = 'assets/mc/heart_empty.svg'; bar.appendChild(im); cells.push(im); }
-    var filled = -1, sec = bar.closest('section');
-    var fill = function () {
-      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
-      var n = reduce.matches ? 10 : Math.round(Math.max(0, Math.min(1, (vh - r.top) / (vh * .75))) * 10);
-      if (n === filled) return;
-      cells.forEach(function (c, k) {
-        var on = k < n;
-        if (on && k >= filled && filled >= 0) { c.classList.add('pop'); setTimeout(function () { c.classList.remove('pop'); }, 160); }
-        c.src = on ? 'assets/mc/heart.svg' : 'assets/mc/heart_empty.svg';
-      });
-      filled = n;
-    };
-    window.addEventListener('scroll', fill, { passive: true });
-    window.addEventListener('resize', fill);
-    fill();
-  }
-
-  /* ---------- rules come alive: the row in the middle of the screen (or under the mouse) lights up ---------- */
-  var rules = $$('.rules li');
-  if (rules.length && 'IntersectionObserver' in window) {
-    var ro = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { e.target.classList.toggle('on', e.isIntersecting); });
-    }, { rootMargin: '-49% 0px -49% 0px' });
-    rules.forEach(function (li) { ro.observe(li); });
-  }
-
   /* ---------- reveals ---------- */
   if (!reduce.matches && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion');
