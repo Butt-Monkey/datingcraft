@@ -1,7 +1,8 @@
 // One voxel object travels through the whole page, driven by scroll (works both ways):
 //   hero: the vanilla Minecraft heart → rebuilds itself into a poppy by the time «Как попасть» is fully open
-//   «Как попасть»: the poppy fades into a rose silhouette in the site's palette
-//   it dives under the rules tiles, flies out of them and bursts into the Discord mark (blurple) at the end.
+//   «Как попасть»: every pixel of the poppy is recoloured into the site's warm palette (still readable)
+//   it sinks under the background of «Карта и сборки» (nothing is drawn while it is hidden),
+//   comes out from under the background in «Правила» and bursts into the Discord mark (blurple).
 // Every opaque texture pixel is one cube. Drag to spin it 360° with inertia.
 import * as THREE from './vendor/three.module.min.js';
 
@@ -43,9 +44,14 @@ function init() {
     }
     return { w: cols, h: rows, d };
   }
-  // rose silhouette = the brand heart colours (#b5566a → #f0a3ae) by the pixel's brightness
-  const SIL_DARK = new THREE.Color().setRGB(0xb5 / 255, 0x56 / 255, 0x6a / 255, THREE.SRGBColorSpace);
-  const SIL_LIGHT = new THREE.Color().setRGB(0xf0 / 255, 0xa3 / 255, 0xae / 255, THREE.SRGBColorSpace);
+  // site palette: each pixel's brightness picks a tone on the page ramp (deep warm → muted rose → milk),
+  // a little of the original hue is kept so the poppy still reads as a poppy
+  const hex = (v) => new THREE.Color().setRGB(((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, THREE.SRGBColorSpace);
+  const RAMP = [hex(0x2e2926), hex(0x5c4b4a), hex(0x9a7f84), hex(0xd9c4bd)];
+  function rampAt(t) {
+    const x = clamp(t) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x));
+    return RAMP[i].clone().lerp(RAMP[i + 1], x - i);
+  }
   function voxelize({ w, h, d }) {
     const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127;
     let x0 = w, y0 = h, x1 = -1, y1 = -1, lmax = 0;
@@ -61,7 +67,7 @@ function init() {
       list.push({
         x: (x + .5 - cx) * s, y: (cy - y - .5) * s, s,
         c: new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace),
-        sil: SIL_DARK.clone().lerp(SIL_LIGHT, clamp(l * 1.15)),
+        sil: rampAt(.18 + l * .82).lerp(new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace), .22),
       });
     }
     return list;
@@ -88,8 +94,9 @@ function init() {
   catch (e) { document.documentElement.classList.add('no3d'); return; }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -3000, 3000); // 1 unit = 1 CSS pixel
+  const camera = new THREE.PerspectiveCamera(24, 1, 10, 20000); // placed so that 1 unit = 1 CSS px at z = 0
   scene.add(new THREE.AmbientLight(0xffffff, Math.PI * .52));
   const key = new THREE.DirectionalLight(0xffffff, Math.PI * .5); key.position.set(-3, 5, 9); scene.add(key);
   const back = new THREE.DirectionalLight(0xffffff, Math.PI * .28); back.position.set(3, 4, -9); scene.add(back);
@@ -103,14 +110,15 @@ function init() {
     vw = innerWidth; vh = innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
     renderer.setSize(vw, vh, false);
-    camera.left = -vw / 2; camera.right = vw / 2; camera.top = vh / 2; camera.bottom = -vh / 2;
+    camera.aspect = vw / vh;
+    camera.position.set(0, 0, (vh / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     camera.updateProjectionMatrix();
     wake();
   }
   addEventListener('resize', resize);
 
   /* ---------- anchors: where the object sits, in viewport px ---------- */
-  const join = $('.join'), rules = $('.rules'), dc = $('#dc-stage'), slot = $('.art-space'), joinArt = $('.join-art');
+  const join = $('.join'), need = $('#need'), rulesSec = $('#rules'), dc = $('#dc-stage'), slot = $('.art-space'), joinArt = $('.join-art');
   const rectOf = (el) => el.getBoundingClientRect();
   const fromRect = (r, k, fx = .5) => ({ x: r.left + r.width * fx, y: r.top + r.height / 2, size: Math.min(r.height, r.width) * k });
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
@@ -122,7 +130,6 @@ function init() {
     if (phone.matches && joinArt) return fromRect(rectOf(joinArt), .8);
     return heroA();
   }
-  const rulesA = () => (rules ? fromRect(rectOf(rules), phone.matches ? .7 : .78, phone.matches ? .5 : .66) : heroA());
   const dcA = () => (dc ? fromRect(rectOf(dc), .64) : heroA());
   const mix = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), size: lerp(a.size, b.size, t) });
 
@@ -151,7 +158,7 @@ function init() {
   addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; aimX = clamp(e.clientX / innerWidth) * 2 - 1; aimY = clamp(e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
   /* ---------- loop ---------- */
-  let frame = 0, last = 0, clock = 0, m1 = 0, sil = 0, m2 = 0, size = 0, ready = false;
+  let frame = 0, last = 0, clock = 0, m1 = 0, sil = 0, m2 = 0, size = 0, ready = false, wasHidden = false;
   function wake() { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); }
   addEventListener('scroll', wake, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; wake(); } });
@@ -171,24 +178,47 @@ function init() {
 
     // scroll keyframes (document px)
     const k1 = Math.max(1, phone.matches && joinArt ? docTop(joinArt) + joinArt.offsetHeight / 2 - vh * .5 : (join ? join.offsetTop - 72 : vh));
-    const k3 = Math.max(k1 + 2, rules ? docTop(rules) + rules.offsetHeight / 2 - vh * .5 : k1 + vh);
-    const k2 = Math.min(k1 + vh * .4, k1 + (k3 - k1) * .5);
-    const k4 = Math.max(k3 + 2, dc ? docTop(dc) + dc.offsetHeight / 2 - vh * .55 : k3 + vh);
+    const k2 = k1 + vh * .35;                                                   // recoloured into the palette
+    const kE = Math.max(k2 + 2, rulesSec ? docTop(rulesSec) - vh * .78 : k2 + vh); // starts coming out in «Правила»
+    const k4 = Math.max(kE + 2, dc ? docTop(dc) + dc.offsetHeight / 2 - vh * .55 : kE + vh);
+    const needTop = need ? rectOf(need).top : vh * 2, rulesTop = rulesSec ? rectOf(rulesSec).top : -vh;
 
-    // where it is: hero → «Как попасть» → under the rules → Discord
-    let at, swoop = 0;
+    // where it is, and which part of the screen may show it
+    let at, swoop = 0, clipTop = 0, clipBottom = vh;
     if (s <= k2) at = mix(heroA(), joinA(), sine(clamp(s / k1)));
-    else if (s <= k3) at = mix(joinA(), rulesA(), sine((s - k2) / (k3 - k2)));
-    else if (s <= k4) { const t = (s - k3) / (k4 - k3); at = mix(rulesA(), dcA(), sine(t)); swoop = Math.sin(t * Math.PI); }
-    else at = dcA();
+    else if (s < kE) {
+      // sinks toward the top edge of «Карта и сборки» and slides under its background
+      const j0 = joinA(), t = sine(clamp((s - k2) / (vh * .55)));
+      at = { x: j0.x, y: lerp(j0.y, needTop + j0.size * .9, t), size: j0.size * (1 - t * .1) };
+      clipBottom = needTop;
+    } else {
+      // comes out from under the background at the top of «Правила», then flies into Discord
+      const t = clamp((s - kE) / (k4 - kE)), d0 = dcA(), r = rulesSec ? rectOf(rulesSec) : { left: 0, width: vw };
+      const x0 = phone.matches ? r.left + r.width * .62 : r.left + r.width * .3, sz = d0.size * .55;
+      const p0 = { x: x0, y: rulesTop - sz * .9, size: sz };
+      const p1 = { x: x0, y: rulesTop + vh * .26, size: sz };
+      at = t < .35 ? mix(p0, p1, sine(t / .35)) : mix(p1, d0, sine((t - .35) / .65));
+      swoop = t < .35 ? 0 : Math.sin((t - .35) / .65 * Math.PI);
+      clipTop = Math.max(0, rulesTop);
+    }
     size = at.size;
 
     // what it is (damped so a flick of the wheel still plays as one soft motion)
-    const damp = still ? 1 : 1 - Math.exp(-dt * .0045);
-    const g1 = clamp(s / k1), gs = clamp((s - k1) / (k2 - k1)), g2 = clamp((s - k3) / (k4 - k3));
+    const damp = still ? 1 : 1 - Math.exp(-dt * .004);
+    const g1 = clamp(s / k1), gs = clamp((s - k1) / (k2 - k1));
+    const g2 = clamp((s - kE - (k4 - kE) * .3) / ((k4 - kE) * .5)); // Discord is whole before it arrives, keeps its shape on the way back up
     m1 += (g1 - m1) * damp; sil += (gs - sil) * damp; m2 += (g2 - m2) * damp;
     const settled = Math.abs(g1 - m1) + Math.abs(gs - sil) + Math.abs(g2 - m2) < 1e-4;
     if (settled) { m1 = g1; sil = gs; m2 = g2; }
+
+    // fully under a background: draw nothing and let the GPU rest
+    const hidden = clipBottom <= at.y - at.size * .8 || clipTop >= at.y + at.size * .8 || clipBottom <= 0 || clipTop >= vh;
+    if (hidden) {
+      if (!wasHidden) { renderer.setScissorTest(false); renderer.clear(); wasHidden = true; }
+      if (!settled) frame = requestAnimationFrame(tick);
+      return;
+    }
+    wasHidden = false;
 
     if (m2 > 1e-4) {
       mesh.count = P12.length;
@@ -201,7 +231,7 @@ function init() {
       mesh.count = P01.length;
       P01.forEach((p, i) => {
         const u = sine(clamp((m1 - p.delay) / .58)), b = Math.sin(u * Math.PI);
-        colB.copy(p.t.c).lerp(p.t.sil, sil);
+        colB.copy(p.t.c).lerp(p.t.sil, sine(sil));
         col.copy(p.f.c).lerp(colB, u);
         place(i, lerp(p.f.x, p.t.x, u), lerp(p.f.y, p.t.y, u) + b * .6, b * p.arc, lerp(p.f.s, p.t.s, u) * (1 - b * .1), col);
       });
@@ -210,20 +240,23 @@ function init() {
 
     // rotation: idle sway + mouse + one full turn per transformation + your drag (with inertia)
     if (pointer === null && (Math.abs(vx) + Math.abs(vy) > 1e-5)) { spinBy(vx * dt, vy * dt); const k = Math.exp(-dt * .0035); vx *= k; vy *= k; }
-    qNow.slerp(qUser, still ? 1 : 1 - Math.exp(-dt * .014));
+    qNow.slerp(qUser, still ? 1 : 1 - Math.exp(-dt * .02));
     const e = still ? 1 : 1 - Math.exp(-dt * .005);
     mouseX += (aimX - mouseX) * e; mouseY += (aimY - mouseY) * e;
     const a = still ? 0 : 1, turn = smooth(m1) + smooth(m2);
     eul.set(
-      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(smooth(m1) * Math.PI) * .3 + swoop * .5,
-      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + turn * Math.PI * 2,
-      a * .035 * Math.sin(clock * .41) - swoop * .35,
+      a * (.13 * Math.sin(clock * .55) + mouseY * .2) + Math.sin(smooth(m1) * Math.PI) * .3 + swoop * .5,
+      -.42 + a * (.32 * Math.sin(clock * .36 + .4) + mouseX * .5) + turn * Math.PI * 2,
+      a * .05 * Math.sin(clock * .43) - swoop * .35,
     );
     qAuto.setFromEuler(eul);
     obj.quaternion.copy(qNow).multiply(qAuto);
-    root.position.set(at.x - vw / 2 + swoop * vw * (phone.matches ? .04 : -.06), vh / 2 - at.y - swoop * vh * .06 + a * size * .012 * Math.sin(clock * .8), 0);
+    root.position.set(at.x - vw / 2 + swoop * vw * (phone.matches ? .04 : .05), vh / 2 - at.y - swoop * vh * .05 + a * size * .02 * Math.sin(clock * .9), 0);
     root.scale.setScalar(at.size / SIZE * (1 + swoop * .15));
 
+    renderer.setScissorTest(false); renderer.clear();
+    const top = Math.max(0, clipTop), bot = Math.min(vh, clipBottom);
+    renderer.setScissorTest(true); renderer.setScissor(0, vh - bot, vw, Math.max(0, bot - top));
     renderer.render(scene, camera);
     const moving = !still || !settled || pointer !== null || Math.abs(vx) + Math.abs(vy) > 1e-5;
     if (moving) frame = requestAnimationFrame(tick);
