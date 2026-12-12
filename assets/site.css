@@ -1,4 +1,76 @@
-@import url("fonts.css?v=12122256");
+/* Onest, self-hosted (inlined so fonts are not a second render-blocking request) */
+/* cyrillic */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/onest-cyrillic-4.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/onest-latin-5.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/onest-cyrillic-4.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/onest-latin-5.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/onest-cyrillic-4.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/onest-latin-5.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/onest-cyrillic-4.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/onest-latin-5.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* Dating Craft · one system.
    Warm dark ramp, one accent = the rose of the brand heart (same as the Discord/Telegram avatar),
@@ -73,7 +145,8 @@ h1, h2, h3, p { margin: 0; }
 .top.solid { background: rgba(20, 19, 18, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 40px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1; }
-.logo .px { width: 18px; height: 18px; transition: transform .5s var(--ease); }
+.logo .px { width: 18px; height: 18px; animation: beat 4.8s ease-in-out infinite; }
+@keyframes beat { 0%, 70%, 100% { transform: scale(1); } 76% { transform: scale(1.1); } 82% { transform: scale(.97); } 88% { transform: scale(1.07); } 94% { transform: scale(1); } }
 .nav { display: flex; gap: 32px; }
 .nav a { position: relative; font-size: 15px; color: var(--text-2); transition: color .16s; }
 .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
@@ -153,12 +226,12 @@ h1, h2, h3, p { margin: 0; }
 .req a { color: var(--rose); }
 
 .rules { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); counter-reset: r; }
-.rules li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line-2); font-size: clamp(19px, 1.8vw, 24px); letter-spacing: -.015em; line-height: 1.35; color: var(--text-2); cursor: default; transition: color .3s var(--ease); }
-.rules li::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--rose); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+.rules li { position: relative; display: grid; transition: color .5s var(--ease); grid-template-columns: 40px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line-2); font-size: clamp(19px, 1.8vw, 24px); letter-spacing: -.015em; line-height: 1.35; color: var(--text-2); cursor: default; }
 .rules .n { position: relative; width: 20px; height: 20px; font-size: 15px; color: var(--muted); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.rules .n b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 400; transition: opacity .18s var(--ease), transform .3s var(--ease); }
-.rules .n img { position: absolute; inset: 1px; width: 18px; height: 18px; opacity: 0; transform: scale(.4) rotate(-20deg); transition: opacity .18s var(--ease), transform .3s var(--ease); }
-.rules .t { display: inline-block; transition: transform .3s var(--ease); }
+.rules .n b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 400; transition: opacity .4s var(--ease), transform .5s var(--ease); }
+.rules .n img { position: absolute; inset: 1px; width: 18px; height: 18px; opacity: 0; transform: scale(.7); transition: opacity .4s var(--ease), transform .5s var(--ease); }
+.rules .t, .rules .n { transform-origin: left center; transition: transform .6s var(--ease); }
+.rules .t { display: inline-block; }
 
 /* ---------- final ---------- */
 .final { position: relative; overflow: hidden; padding: var(--sec) 0; background: var(--bg-2); border-top: 1px solid var(--line); }
@@ -195,7 +268,7 @@ h1, h2, h3, p { margin: 0; }
   .btn:hover .ico-right { transform: translateX(3px); }
   .btn:hover .arr, .row-link:hover .arr { transform: translateX(3px); }
   .round:hover { background: var(--text); color: var(--bg); }
-  .logo:hover .px { transform: rotate(-12deg) scale(1.1); }
+  .logo:hover .px { animation-duration: .9s; }
   .nav a:hover { color: var(--text); }
   .nav a:hover::after { transform: scaleX(1); transform-origin: left; }
   .scroll-link:hover { color: var(--text); }
@@ -211,10 +284,10 @@ h1, h2, h3, p { margin: 0; }
   .scroll-cue:hover { color: var(--text); }
   .scroll-cue:hover .cue-ring { background: var(--text); color: var(--bg); }
   .rules li:hover { color: var(--text); }
-  .rules li:hover::after { transform: scaleX(1); }
   .rules li:hover .n b { opacity: 0; transform: scale(.5); }
   .rules li:hover .n img { opacity: 1; transform: none; }
-  .rules li:hover .t { transform: translateX(8px); }
+  .rules li:hover .t { transform: scale(1.035); }
+  .rules li:hover .n { transform: scale(1.1); }
 }
 
 /* ---------- tablet ---------- */

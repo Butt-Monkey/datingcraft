@@ -9,6 +9,7 @@ const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5) and (max-w
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = (v) => v * v * (3 - 2 * v);
 const easeIO = (v) => (v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+const easeSine = (v) => -(Math.cos(Math.PI * v) - 1) / 2;
 const SIZE = 16;
 
 let aimX = 0, aimY = 0;
@@ -81,7 +82,7 @@ function voxelize({ w, h, d }) {
 }
 
 /* ---------- one view = one canvas ---------- */
-export function createView(stage, { sources, edgeFn = null, morphFn = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9 }) {
+export function createView(stage, { sources, edgeFn = null, morphFn = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9, lazy = false }) {
   const canvas = stage.querySelector('canvas');
   const grab = stage.querySelector('.grab') || stage;
   const ground = stage.querySelector('.ground');
@@ -107,7 +108,7 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
   const dummy = new THREE.Object3D();
 
   // state
-  let index = 0, target = 0, morph = null, scrollPairs = null, lastM = -1, viewW = 0, viewH = 0, dpr = 1, clock = 0, last = 0, frame = 0, visible = true;
+  let index = 0, target = 0, morph = null, scrollPairs = null, lastM = -1, mNow = 0, viewW = 0, viewH = 0, dpr = 1, clock = 0, last = 0, frame = 0, visible = true;
   let mouseX = 0, mouseY = 0, lastTouch = performance.now(), lastSwitch = performance.now();
   const qUser = new THREE.Quaternion(), qNow = new THREE.Quaternion(), qAuto = new THREE.Quaternion(), tmpQ = new THREE.Quaternion();
   const eul = new THREE.Euler(0, 0, 0, 'YXZ'), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
@@ -151,7 +152,7 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
     const N = Math.max(A.length, B.length), pairs = [];
     for (let i = 0; i < N; i++) {
       const f = A[Math.floor(i * A.length / N)], t = B[Math.floor(i * B.length / N)];
-      pairs.push({ f, t, delay: (1 - (f.y + SIZE / 2) / SIZE) * .28 + Math.random() * .12, arc: (Math.random() * .9 + .4) * (Math.random() < .5 ? -1 : 1) * 7, col: new THREE.Color() });
+      pairs.push({ f, t, delay: (1 - (f.y + SIZE / 2) / SIZE) * .34 + Math.random() * .08, arc: (Math.random() * .7 + .3) * (Math.random() < .5 ? -1 : 1) * 3.2, col: new THREE.Color() });
     }
     return pairs;
   }
@@ -234,16 +235,19 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
     let spin = 0;
     if (scrollPairs) {
       // the heart rebuilds itself into a poppy as you scroll, and back when you scroll up
-      const m = clamp(morphFn());
-      spin = Math.sin(m * Math.PI) * .9;
+      // damped, so a flick of the wheel still plays as one soft motion
+      const goal = clamp(morphFn());
+      mNow += (goal - mNow) * (still ? 1 : 1 - Math.exp(-dt * .0045));
+      if (Math.abs(goal - mNow) < 1e-4) mNow = goal;
+      const m = mNow;
       index = m < .5 ? 0 : 1;
-      if (Math.abs(m - lastM) > 1e-4) {
+      if (Math.abs(m - lastM) > 1e-5) {
         lastM = m;
         scrollPairs.forEach((p, i) => {
-          const u = easeIO(clamp((m - p.delay) / .6));
+          const u = easeSine(clamp((m - p.delay) / .58));
           const lift = Math.sin(u * Math.PI);
           p.col.copy(p.f.c).lerp(p.t.c, u);
-          setInstance(i, p.f.x + (p.t.x - p.f.x) * u, p.f.y + (p.t.y - p.f.y) * u + lift * 1.5, lift * p.arc, (p.f.s + (p.t.s - p.f.s) * u) * (1 - lift * .25), p.col);
+          setInstance(i, p.f.x + (p.t.x - p.f.x) * u, p.f.y + (p.t.y - p.f.y) * u + lift * .6, lift * p.arc, (p.f.s + (p.t.s - p.f.s) * u) * (1 - lift * .1), p.col);
         });
         mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
       }
@@ -263,10 +267,11 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
     }
 
     const a = still ? 0 : 1;
+    const turnP = scrollPairs ? smooth(mNow) : progress; // the heart turns once while it becomes a poppy
     eul.set(
-      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(progress * Math.PI) * .35 + (edgeFn ? 0 : (through - .5) * .5),
-      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + progress * Math.PI * 2 + (edgeFn ? 0 : (through - .5) * 1.6) + spin,
-      a * .035 * Math.sin(clock * .41) - progress * .16,
+      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(turnP * Math.PI) * .3 + (edgeFn || scrollPairs ? 0 : (through - .5) * .5),
+      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + turnP * Math.PI * 2 + (edgeFn || scrollPairs ? 0 : (through - .5) * 1.6) + spin,
+      a * .035 * Math.sin(clock * .41) - Math.sin(turnP * Math.PI) * .12,
     );
     qAuto.setFromEuler(eul);
     root.quaternion.copy(qNow).multiply(qAuto);
@@ -287,7 +292,12 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
     if (visible && moving) frame = requestAnimationFrame(tick);
   }
 
-  start();
+  const boot = () => start();
+  if (lazy && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); boot(); } }, { rootMargin: '600px' });
+    io.observe(stage);
+  } else if (document.readyState === 'complete') setTimeout(boot, 60);
+  else addEventListener('load', () => setTimeout(boot, 60), { once: true });
   return { select: (n) => { lastTouch = performance.now(); select(n); }, next: () => { lastTouch = performance.now(); select(target + 1); }, prev: () => { lastTouch = performance.now(); select(target - 1); } };
 }
 
@@ -298,14 +308,18 @@ if (heroStage) {
   const hero = document.querySelector('.hero');
   createView(heroStage, {
     sources: ['assets/mc/heart_tex.png', 'assets/mc/poppy.png'],
-    edgeFn: (vh) => (phone.matches || !join ? vh : Math.round(clamp(join.getBoundingClientRect().top - heroStage.getBoundingClientRect().top, 0, vh))),
     morphFn: () => {
-      const h = hero ? hero.offsetHeight : innerHeight;
-      return phone.matches ? (scrollY - h * .06) / (h * .4) : (scrollY - h * .02) / (h * .3);
+      if (phone.matches) {
+        const slot = document.querySelector('.art-space');
+        const end = slot ? slot.getBoundingClientRect().top + scrollY + slot.offsetHeight * .45 : innerHeight * .6;
+        return scrollY / Math.max(1, end);
+      }
+      const end = join ? join.offsetTop - 72 : innerHeight;
+      return scrollY / Math.max(1, end);
     },
   });
 }
 
 /* ---------- Discord mark at the end ---------- */
 const dcStage = document.getElementById('dc-stage');
-if (dcStage) createView(dcStage, { sources: [() => discordPixels(26)], fit: .62, fitPhone: .66, lift: 0 });
+if (dcStage) createView(dcStage, { sources: [() => discordPixels(26)], fit: .62, fitPhone: .66, lift: 0, lazy: true });
