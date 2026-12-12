@@ -21,7 +21,7 @@
         b.classList.add('done'); (act || b).textContent = 'Скопировано';
         say('Адрес скопирован. Вставь его в «Сетевой игре»', 2600);
         setTimeout(function () { b.classList.remove('done'); (act || b).textContent = label; }, 2600);
-      }, function () { say('Не вышло скопировать. Адрес: 91.122.60.124', 4000); });
+      }, function () { say('Не вышло скопировать. Адрес: datingcraft.ru', 4000); });
     });
   });
 
