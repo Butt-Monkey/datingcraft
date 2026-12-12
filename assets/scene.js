@@ -215,13 +215,13 @@ function init() {
       hMesh.count = P.length;
       P.forEach((p, i) => {
         const u = sine(clamp((m1 - p.delay) / .58)), b = Math.sin(u * Math.PI);
-        const melt = sine(clamp((mo - p.melt * .5) / .75));                // all cubes dim and shrink together, slightly out of step
+        const melt = sine(clamp((mo - .2 - p.melt * .35) / .65));        // the outline shows first, then the cubes dim and shrink inside it                // all cubes dim and shrink together, slightly out of step
         col.copy(p.f.c).lerp(p.t.c, u).lerp(BG, melt * .55);
         place(hMesh, i, lerp(p.f.x, p.t.x, u), lerp(p.f.y, p.t.y, u) + b * .6, b * p.arc, lerp(p.f.s, p.t.s, u) * (1 - b * .1) * (1 - melt), col);
       });
       hMesh.instanceMatrix.needsUpdate = true; hMesh.instanceColor.needsUpdate = true;
       hMesh.visible = mo < .999;
-      lineMat.opacity = .72 * sine(clamp((mo - .1) / .8));
+      lineMat.opacity = .72 * sine(clamp(mo / .45));
       outline.visible = mo > .001;
 
       eul.set(
