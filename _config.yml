@@ -1,0 +1,12 @@
+# GitHub Pages собирает сайт Jekyll-ом только ради одного: не публиковать служебные папки.
+# HTML-файлы без front matter Jekyll копирует как есть.
+exclude:
+  - docs
+  - tools
+  - README.md
+  - "*.md"
+  - "*.mjs"
+  - package.json
+  - package-lock.json
+include:
+  - 282f8843bb177e03386049d6aa232b2f.txt

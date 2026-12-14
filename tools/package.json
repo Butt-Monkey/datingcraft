@@ -1,0 +1,24 @@
+{
+  "name": "datingcraft-site-tools",
+  "private": true,
+  "description": "Проверки сайта: скриншоты, доступность, валидация, Lighthouse. Не публикуется на сайт.",
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "shots": "node shots.mjs",
+    "check": "node check.mjs",
+    "lint:html": "html-validate ../*.html",
+    "lint:css": "stylelint ../assets/*.css",
+    "lint:js": "biome lint ../assets/site.js ../assets/apply.js ../assets/status.js ../assets/scene.js",
+    "lighthouse": "node lh.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "axe-core": "^4.14.1",
+    "html-validate": "^9.7.2",
+    "lighthouse": "^12.8.2",
+    "playwright-core": "^1.66.0",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^38.0.0"
+  }
+}
