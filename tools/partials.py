@@ -16,10 +16,10 @@ PAGES = {
     "index.html": ("", "home", "apply", True),
     "faq.html": ("", "faq", "apply", True),
     "packs.html": ("", "packs", "apply", False),
-    "privacy.html": ("", "", "apply", True),
     "404.html": ("/", "", "apply", True),
     "apply.html": ("", "apply", "status", False),
     "status.html": ("", "status", "apply", False),
+    "map.html": ("", "map", "apply", False),
 }
 
 SYMBOLS = """<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -55,7 +55,6 @@ def build(page):
         link("join", join, "Как попасть"),
         link("map", f"{p}map.html", "Карта"),
         link("packs", f"{p}packs.html", "Сборки"),
-        link("faq", f"{p}faq.html", "Вопросы"),
         link("dc", DISCORD, "Discord", ext),
     ])
     if cta == "status":
@@ -64,10 +63,7 @@ def build(page):
         top_cta = f'<a class="btn btn-main btn-sm top-cta" href="{p}apply.html">Подать заявку</a>'
     solid = "" if page == "index.html" else " solid"
 
-    top = f"""<!--@top-->
-<a class="skip" href="#main">К содержимому</a>
-{SYMBOLS}
-<header class="top{solid}" id="top">
+    header = f"""<header class="top{solid}" id="top">
   <div class="wrap">
     <a class="logo" href="{home}" aria-label="Dating Craft, на главную"><span class="beat"><img class="px" src="{p}assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
     <nav class="nav" aria-label="Разделы">
@@ -76,14 +72,33 @@ def build(page):
     {top_cta}
     <button class="menu-btn" type="button" aria-label="Открыть меню" aria-controls="mmenu" aria-expanded="false"><span></span><span></span></button>
   </div>
-</header>
+</header>"""
+    if page == "map.html":
+        mnav = "\n    ".join([link("join", join, "Как попасть"), link("packs", f"{p}packs.html", "Сборки"), link("dc", DISCORD, "Discord", ext)])
+        header = f"""<header class="mapbar" id="top">
+  <a class="logo" href="{home}" aria-label="Dating Craft, на главную"><span class="beat"><img class="px" src="{p}assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
+  <div class="seg" role="tablist" aria-label="Вид карты">
+    <button type="button" role="tab" data-m="flat" aria-selected="true">Плоская</button>
+    <button type="button" role="tab" data-m="3d" aria-selected="false">3D</button>
+  </div>
+  <span class="sp"></span>
+  <nav class="nav" aria-label="Разделы">
+    {mnav}
+  </nav>
+  <a class="btn btn-line btn-sm direct" id="direct" href="#" target="_blank" rel="noopener" title="Та же карта на всю вкладку">На весь экран</a>
+  {top_cta}
+  <button class="menu-btn" type="button" aria-label="Открыть меню" aria-controls="mmenu" aria-expanded="false"><span></span><span></span></button>
+</header>"""
+    top = f"""<!--@top-->
+<a class="skip" href="#main">К содержимому</a>
+{SYMBOLS}
+{header}
 <nav class="mmenu" id="mmenu" aria-label="Меню" inert>
   <div class="mmenu-in">
     <ul class="mm-main">
       <li>{link("join", join, "Как попасть")}</li>
       <li>{link("map", f"{p}map.html", "Живая карта")}</li>
       <li>{link("packs", f"{p}packs.html", "Сборки модов")}</li>
-      <li>{link("faq", f"{p}faq.html", "Вопросы")}</li>
       <li>{link("status", f"{p}status.html", "Статус заявки")}</li>
     </ul>
     <ul class="mm-soc">
@@ -108,7 +123,7 @@ def build(page):
     <div class="foot-top">
       <div class="foot-brand">
         <a class="logo" href="{home}"><span class="beat"><img class="px" src="{p}assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
-        <p>Minecraft-сервер знакомств. Java 1.21.11 и новее.</p>
+        <p>Minecraft-сервер знакомств.</p>
         <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="v">datingcraft.ru</span>{icon("copy")}</button>
       </div>
       <nav class="foot-cols" aria-label="Подвал">
@@ -120,7 +135,6 @@ def build(page):
         <div><h2>Заявка</h2><ul>
           <li>{link("apply", f"{p}apply.html", "Подать заявку")}</li>
           <li>{link("status", f"{p}status.html", "Статус заявки")}</li>
-          <li>{link("faq", f"{p}faq.html", "Вопросы")}</li>
         </ul></div>
         <div><h2>Общение</h2><ul>
           <li><a href="{DISCORD}"{ext}>Discord</a></li>
@@ -130,7 +144,7 @@ def build(page):
     </div>
     <div class="foot-bottom">
       <span>© 2026 Dating Craft</span>
-      {link("privacy", f"{p}privacy.html", "Твои данные")}
+      {link("faq", f"{p}faq.html", "Вопросы")}
       <span class="sp">Не связан с Mojang и Microsoft</span>
     </div>
   </div>
@@ -150,7 +164,7 @@ def first_time_top(s, html):
     # снимаем старые skip, символы, шапку и меню
     s = re.sub(r'<a class="skip".*?</a>\s*', "", s, count=1, flags=re.S)
     s = re.sub(r'<svg class="symbols".*?</svg>\s*', "", s, count=1, flags=re.S)
-    s = re.sub(r'<header class="top.*?</header>\s*', "", s, count=1, flags=re.S)
+    s = re.sub(r'<header class="(top|mapbar).*?</header>\s*', "", s, count=1, flags=re.S)
     s = re.sub(r'<nav class="mmenu".*?</nav>\s*', "", s, count=1, flags=re.S)
     return re.sub(r"(<body[^>]*>\n?)", lambda m: m.group(1) + html + "\n", s, count=1)
 
@@ -171,6 +185,10 @@ def main():
         s = f.read_text(encoding="utf-8")
         top, dock, foot = build(page)
         s = put(s, "top", top, first_time_top)
+        if page == "map.html":  # карта на весь экран: без подвала и нижней панели
+            f.write_text(s, encoding="utf-8", newline="")
+            print("ok", page)
+            continue
         s = put(s, "foot", foot, first_time_foot)
         s = put(s, "dock", dock, first_time_dock)
         if 'class="toast"' not in s:

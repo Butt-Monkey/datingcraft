@@ -270,8 +270,8 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, foll
     const a = still ? 0 : 1;
     const turnP = scrollPairs ? smooth(mNow) : progress; // the heart turns once while it becomes a poppy
     eul.set(
-      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(turnP * Math.PI) * .3 + (edgeFn || scrollPairs ? 0 : (through - .5) * .5),
-      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + turnP * Math.PI * 2 + (edgeFn || scrollPairs ? 0 : (through - .5) * 1.6) + spin,
+      a * (.09 * Math.sin(clock * .5) + mouseY * .16) + Math.sin(turnP * Math.PI) * .3 + (edgeFn || scrollPairs ? 0 : (through - .5) * .2),
+      -.42 + a * (.22 * Math.sin(clock * .33 + .4) + mouseX * .42) + turnP * Math.PI * 2 + (edgeFn || scrollPairs ? 0 : (through - .5) * .5) + spin,
       a * .035 * Math.sin(clock * .41) - Math.sin(turnP * Math.PI) * .12,
     );
     qAuto.setFromEuler(eul);

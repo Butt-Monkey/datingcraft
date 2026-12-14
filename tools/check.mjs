@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const AXE = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 let base = process.argv[2], server;
 if (!base) { server = await serve(5191); base = 'http://127.0.0.1:5191/'; }
-const PAGES = ['', 'apply.html', 'status.html', 'packs.html', 'map.html', 'faq.html', 'privacy.html', 'nope-404'];
+const PAGES = ['', 'apply.html', 'status.html', 'packs.html', 'map.html', 'faq.html', 'nope-404'];
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 let bad = 0;
 for (const [w, h] of [[390, 800], [1440, 900]]) {
