@@ -1,0 +1,8 @@
+{
+  "linter": {
+    "rules": {
+      "correctness": { "noInnerDeclarations": "off" },
+      "suspicious": { "noControlCharactersInRegex": "off" }
+    }
+  }
+}
