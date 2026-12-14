@@ -3,98 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Заявка · Dating Craft</title>
-<meta name="description" content="Заявка в мир выживания Dating Craft. Пара минут, ответ придёт в Discord.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://functions.yandexcloud.net https://*.workers.dev https://butt-monkey.github.io; frame-src https://*.workers.dev http://mc.datingcraft.ru:8187 http://mc.datingcraft.ru:8100; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Заявка в мир выживания · Dating Craft</title>
+<meta name="description" content="Заявка в мир выживания Dating Craft: три коротких шага, ответ в Discord и на сайте по коду заявки. Спавн открыт и без неё.">
+<link rel="canonical" href="https://datingcraft.ru/apply.html">
 <meta name="theme-color" content="#141312">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dating Craft">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://datingcraft.ru/apply.html">
+<meta property="og:title" content="Заявка в Dating Craft">
+<meta property="og:description" content="Три коротких шага, ответ в Discord и на сайте по коду заявки.">
+<meta property="og:image" content="https://datingcraft.ru/assets/og/apply.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icons/favicon-32.png?v=2" type="image/png" sizes="32x32">
-<link rel="icon" href="assets/icons/favicon-48.png?v=2" type="image/png" sizes="48x48">
 <link rel="icon" href="assets/icons/favicon.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="canonical" href="https://datingcraft.ru/apply.html">
-<meta property="og:image" content="https://datingcraft.ru/assets/og.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12141747">
+<link rel="stylesheet" href="assets/site.css?v=1">
 </head>
-<body class="apply-page">
+<body class="inner">
+<a class="skip" href="#main">К содержимому</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+</svg>
 <header class="top solid">
   <div class="wrap">
     <a class="logo" href="./" aria-label="Dating Craft, на главную"><span class="beat"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
-    <a class="btn btn-line btn-sm" href="./">На главную</a>
+    <a class="btn btn-line btn-sm" href="status.html">Статус заявки</a>
   </div>
 </header>
 
-<main class="apply">
+<main class="apply" id="main">
   <div class="wrap narrow">
 
-    <!-- form -->
-    <form id="apply" novalidate method="post" action="./apply.html" onsubmit="return false">
-      <div class="label in-1">Заявка в мир выживания</div>
+    <form id="apply" novalidate action="apply.html" method="get">
+      <p class="label in-1">Заявка в мир выживания</p>
       <h1 class="in-2">Расскажи<br>о себе</h1>
-      <p class="lead in-3">Пара минут. Модераторы читают каждую заявку, ответ придёт в Discord. Спавн открыт и без неё.</p>
+      <p class="lead in-3">Три коротких шага. Модераторы читают каждую заявку, ответ придёт в Discord и сюда, на сайт. Спавн открыт и без заявки.</p>
 
-      <div class="fields in-4">
+      <noscript><p class="ferr">Для отправки нужен JavaScript. Без него напиши модераторам в <a href="https://discord.gg/dhGdzAnNj5">Discord</a>, канал заявок.</p></noscript>
+
+      <div class="progress in-3" aria-hidden="true">
+        <img class="px" src="assets/mc/heart.svg" width="22" height="22" alt="" data-h="1">
+        <img class="px" src="assets/mc/heart_empty.svg" width="22" height="22" alt="" data-h="2">
+        <img class="px" src="assets/mc/heart_empty.svg" width="22" height="22" alt="" data-h="3">
+        <span class="progress-t">Шаг <b>1</b> из 3</span>
+      </div>
+
+      <fieldset class="step" data-step="1">
+        <legend class="step-h">Кто ты</legend>
         <div class="f">
           <label for="nick">Ник в Minecraft</label>
-          <input id="nick" name="nick" autocomplete="nickname" spellcheck="false" autocapitalize="off" maxlength="16" placeholder="Например, mirra_" required>
-          <div class="err" data-for="nick"></div>
-        </div>
-        <div class="f">
-          <label for="discord">Discord</label>
-          <input id="discord" name="discord" spellcheck="false" autocapitalize="off" maxlength="40" placeholder="Имя пользователя" required>
-          <div class="note">Туда придёт ответ. Нет Discord? <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Зайди на наш сервер</a>, это займёт минуту.</div>
-          <div class="err" data-for="discord"></div>
+          <input type="text" id="nick" name="nick" autocomplete="nickname" spellcheck="false" autocapitalize="off" maxlength="16" placeholder="Например, mirra_" aria-describedby="nick-err nick-hint" required>
+          <p class="note" id="nick-hint">С ним зайдёшь на сервер. Латиница, цифры и _.</p>
+          <p class="err" id="nick-err" data-for="nick" aria-live="polite"></p>
         </div>
         <div class="f f-age">
           <label for="age">Возраст</label>
-          <input id="age" name="age" inputmode="numeric" maxlength="2" placeholder="16" required>
-          <div class="err" data-for="age"></div>
+          <input type="text" id="age" name="age" inputmode="numeric" maxlength="2" placeholder="16" aria-describedby="age-err" required>
+          <p class="err" id="age-err" data-for="age" aria-live="polite"></p>
         </div>
-        <fieldset class="f">
-          <legend>Что ищешь</legend>
-          <div class="chips" role="group" aria-label="Что ищешь">
+      </fieldset>
+
+      <fieldset class="step" data-step="2">
+        <legend class="step-h">Что ищешь</legend>
+        <div class="f" role="group" aria-labelledby="want-l" aria-describedby="want-err">
+          <p class="flabel" id="want-l">Можно несколько</p>
+          <div class="chips">
             <label><input type="checkbox" name="want" value="Друзей"><span>Друзей</span></label>
             <label><input type="checkbox" name="want" value="Компанию"><span>Компанию</span></label>
             <label><input type="checkbox" name="want" value="Любовь"><span>Любовь</span></label>
             <label><input type="checkbox" name="want" value="Уже в паре"><span>Уже в паре</span></label>
             <label><input type="checkbox" name="want" value="Просто играть"><span>Просто играть</span></label>
           </div>
-          <div class="err" data-for="want"></div>
-        </fieldset>
+          <p class="err" id="want-err" data-for="want" aria-live="polite"></p>
+        </div>
         <div class="f">
           <label for="about">Пара слов о себе</label>
-          <textarea id="about" name="about" rows="4" maxlength="260" placeholder="Чем увлекаешься, во что любишь играть, каким видишь свой вечер на сервере"></textarea>
-          <div class="count"><span id="aboutN">0</span> / 260</div>
-          <div class="err" data-for="about"></div>
+          <textarea id="about" name="about" rows="4" maxlength="240" placeholder="Чем увлекаешься, во что любишь играть, каким видишь свой вечер на сервере" aria-describedby="about-err about-n"></textarea>
+          <p class="count" id="about-n"><span id="aboutN">0</span> / 240</p>
+          <p class="err" id="about-err" data-for="about" aria-live="polite"></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="step" data-step="3">
+        <legend class="step-h">Куда ответить</legend>
+        <div class="f">
+          <label for="discord">Discord</label>
+          <input type="text" id="discord" name="discord" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="32" placeholder="Имя пользователя, без @" aria-describedby="discord-err discord-hint" required>
+          <p class="note" id="discord-hint">Туда напишем решение. Нет Discord? <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Зайди на наш сервер</a>, это минута.</p>
+          <p class="err" id="discord-err" data-for="discord" aria-live="polite"></p>
         </div>
         <div class="f">
           <label for="from">Откуда узнал <span class="opt">необязательно</span></label>
-          <input id="from" name="from" maxlength="30" placeholder="Друг, TikTok, Telegram…">
+          <input type="text" id="from" name="from" maxlength="30" placeholder="Друг, TikTok, Telegram…">
         </div>
-        <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-      </div>
+        <div class="hp" aria-hidden="true"><label for="site">Сайт</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
+        <p class="fine">Отправляя заявку, соглашаешься с <a href="./#rules">правилами</a>. Что мы храним и как это удалить — <a href="privacy.html">на этой странице</a>.</p>
+      </fieldset>
 
-      <div class="send in-4">
-        <button class="btn btn-main" type="submit" id="go"><span class="t">Отправить заявку</span><span class="spin" aria-hidden="true"></span></button>
-        <p class="fine">Отправляя заявку, соглашаешься с <a href="./#rules">правилами</a>.</p>
-        <div class="ferr" role="alert" hidden></div>
+      <div class="nav-steps">
+        <button class="btn btn-line" type="button" id="back" hidden><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Назад</button>
+        <button class="btn btn-main" type="submit" id="go"><span class="t">Дальше</span><svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg><span class="spin" aria-hidden="true"></span></button>
       </div>
+      <div class="ferr" role="alert" hidden></div>
+      <p class="saved" aria-live="polite"></p>
     </form>
 
-    <!-- success -->
-    <section class="done" id="done" hidden tabindex="-1">
+    <!-- заявка ушла -->
+    <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-h">
       <img class="px heart" src="assets/mc/heart.svg" width="54" height="54" alt="">
-      <div class="label">Заявка отправлена</div>
-      <h1>Ждём тебя,<br><span class="pink" id="doneNick">друг</span></h1>
-      <p class="lead">Модераторы ответят в Discord, обычно в течение дня. А пока спавн уже открыт.</p>
+      <p class="label">Заявка отправлена</p>
+      <h1 id="done-h">Ждём тебя,<br><span class="rose" id="doneNick">друг</span></h1>
+      <p class="lead">Модераторы ответят в Discord, обычно в течение дня. Ответ появится и здесь, по коду.</p>
+      <div class="codebox">
+        <span class="codebox-l">Код заявки</span>
+        <button class="code" type="button" id="doneCode" data-copy="" aria-label="Скопировать код заявки"><span class="v">DC-XXXXX-XXXXX</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+        <span class="codebox-n">Сохранён на этом устройстве. С другого — понадобится сам код.</span>
+      </div>
       <ol class="next">
-        <li><span class="n">1</span><div><b>Зайди в Discord</b><small>Без него ответ не дойдёт</small></div><a class="btn btn-main btn-sm" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord ↗</a></li>
-        <li><span class="n">2</span><div><b>Заходи на спавн</b><small>Java 1.21.11 или новее</small></div><button class="btn btn-line btn-sm" data-copy="datingcraft.ru">datingcraft.ru</button></li>
+        <li><span class="n">1</span><div><b>Зайди в Discord</b><small>Туда придёт ответ</small></div><a class="btn btn-main btn-sm" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord <svg class="ico ico-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+        <li><span class="n">2</span><div><b>Заходи на спавн</b><small>Java 1.21.11 или новее, он открыт уже сейчас</small></div><button class="btn btn-line btn-sm ipbtn" type="button" data-copy="datingcraft.ru"><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button></li>
+        <li><span class="n">3</span><div><b>Проверь статус</b><small>Через пару минут заявка появится в проверке</small></div><a class="btn btn-line btn-sm" id="doneStatus" href="status.html">Статус</a></li>
       </ol>
+    </section>
+
+    <!-- связи нет: заявка ждёт в исходящих -->
+    <section class="done" id="wait" hidden tabindex="-1" aria-labelledby="wait-h">
+      <img class="px heart" src="assets/mc/heart_empty.svg" width="54" height="54" alt="">
+      <p class="label">Связи нет, но заявка не потеряется</p>
+      <h1 id="wait-h">Отправим,<br>как только сможем</h1>
+      <p class="lead">Заявка сохранена на этом устройстве. Она уйдёт сама, когда появится интернет, или когда ты снова откроешь сайт. Можно не ждать: включи или выключи VPN и нажми кнопку.</p>
+      <div class="codebox">
+        <span class="codebox-l">Код заявки</span>
+        <button class="code" type="button" id="waitCode" data-copy="" aria-label="Скопировать код заявки"><span class="v">DC-XXXXX-XXXXX</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      </div>
+      <div class="cta"><button class="btn btn-main" type="button" id="retry"><span class="t">Отправить сейчас</span><span class="spin" aria-hidden="true"></span></button>
+        <a class="btn btn-line" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Написать в Discord</a></div>
     </section>
   </div>
 </main>
 
-<div class="toast" role="status" aria-live="polite">Адрес скопирован</div>
-<script src="assets/apply.js?v=12141747"></script>
+<footer class="foot">
+  <div class="wrap foot-bottom">
+    <span>Dating Craft, 2026</span>
+    <a href="status.html">Статус заявки</a>
+    <a href="faq.html">Вопросы</a>
+    <a href="privacy.html">Данные</a>
+    <span class="sp">Не связан с Mojang и Microsoft</span>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="assets/site.js?v=1"></script>
+<script src="assets/dc.js?v=1"></script>
+<script src="assets/apply.js?v=1"></script>
 </body>
 </html>
