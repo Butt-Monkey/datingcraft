@@ -57,6 +57,7 @@
     menuBtn.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
     document.body.classList.toggle('locked', open);
     if (top) top.classList.toggle('solid', open || window.scrollY > 24);
+    if (window.DCdock) window.DCdock();
   }
   if (menu && menuBtn) {
     menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
@@ -65,52 +66,29 @@
     phone.addEventListener('change', function () { setMenu(false); });
   }
 
-  /* ---------- the stage: sticky beside the text on desktop, inside the hero flow on phones ---------- */
-  var stage = $('#stage'), track = $('.scene-track'), slot = $('.art-space');
-  function place() {
-    if (!stage || !track || !slot) return;
-    var host = phone.matches ? slot : track;
-    if (stage.parentNode !== host) { host.appendChild(stage); window.dispatchEvent(new Event('stage-moved')); }
-  }
-  place();
-  phone.addEventListener('change', place);
-
-  /* ---------- reveals ---------- */
-  if (!reduce.matches && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('motion');
-    var rv = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
-    }, { threshold: .08, rootMargin: '0px 0px -4% 0px' });
-    $$('.reveal').forEach(function (el) { rv.observe(el); });
-  }
-
-
-  /* ---------- остров: кнопки подсвечивают места на кадре; живой счётчик игроков ---------- */
-  $$('.island-list button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true';
-      $$('.island-list button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-      $$('.island-map .pin').forEach(function (p) { p.classList.toggle('on', on && p.dataset.pin === b.dataset.pin); });
-      b.setAttribute('aria-pressed', String(on));
+  /* ---------- нижняя панель на телефоне: одна кнопка «Подать заявку» под большим пальцем ----------
+     Появляется, когда кнопки первого экрана ушли, и прячется у финального блока и подвала,
+     где своя кнопка уже на виду. */
+  var dock = $('#dock');
+  if (dock && 'IntersectionObserver' in window) {
+    var seen = [], scrolled = false;
+    var showDock = function () {
+      var on = scrolled && seen.length === 0 && !document.body.classList.contains('locked');
+      dock.classList.toggle('on', on); dock.inert = !on;
+    };
+    var dio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = seen.indexOf(e.target);
+        if (e.isIntersecting && i < 0) seen.push(e.target);
+        if (!e.isIntersecting && i >= 0) seen.splice(i, 1);
+      });
+      showDock();
     });
-  });
-  var live = $('#live');
-  if (live && 'IntersectionObserver' in window) {
-    /* тот же источник, что у живой карты; если Cloudflare не отвечает (бывает в РФ без VPN), строка просто не появится */
-    var lo = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return;
-      lo.disconnect();
-      var ctl = 'AbortController' in window ? new AbortController() : null;
-      setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
-      fetch('https://datingcraft-map.jeffreyepsteinkin.workers.dev/v2/flat/tiles/players.json?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-          if (!j || !j.players) return;
-          var n = j.players.length;
-          $('span', live).textContent = n ? 'Сервер онлайн, сейчас играют: ' + n : 'Сервер онлайн, сейчас тихо: можно занять лучшую лавочку';
-          live.hidden = false;
-        }).catch(function () {});
-    }, { rootMargin: '200px' });
-    lo.observe(live);
+    $$('.intro .cta, .final, .foot, .lost .cta').forEach(function (el) { dio.observe(el); });
+    var onDockScroll = function () { var s = window.scrollY > 160; if (s !== scrolled) { scrolled = s; showDock(); } };
+    window.addEventListener('scroll', onDockScroll, { passive: true });
+    onDockScroll();
+    window.DCdock = showDock;
   }
 
   /* ---------- пасхалки ---------- */

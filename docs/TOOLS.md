@@ -38,3 +38,17 @@
 - **pa11y** — тянет свой Chromium (~150 МБ); axe-core делает те же проверки в уже установленном Edge.
 - **testssl.sh** — TLS отдаёт GitHub Pages (Fastly), мы его не настраиваем; проверка заголовков и сертификата — в `REPORT.md`.
 - **Скилл frontend-design / анти-слоп** — в проекте уже стоят скиллы `unslop`, `web-quality-audit`, `accessibility`, `performance`, `seo`, `core-web-vitals` (`.claude/skills`), ими и пользовались.
+
+## Навыки против «нейрослопа» (15.12)
+
+Проверены звёзды, лицензия и содержимое; поставлены копией в `Y:/AI/datingcraft/.claude/skills`, ничего не запускают сами.
+
+| Навык | Источник | Лицензия | Зачем |
+|---|---|---|---|
+| impeccable | github.com/pbakaus/impeccable (~126 тыс. звёзд) | Apache-2.0 | правила «пола качества»: без надзаголовков, градиентного текста, глифов вместо иконок, одинаковых анимаций секций; разбор по эвристикам Нильсена |
+| frontend-design | github.com/anthropics/skills | см. LICENSE.txt | направление визуала, а не шаблон |
+| web-interface-guidelines | github.com/vercel-labs/web-interface-guidelines | MIT | мелочи интерфейса: фокус, формы, касания, движение |
+| stop-slop | github.com/hardikpandya/stop-slop (~20 тыс.) | MIT | текст без штампов ИИ |
+
+Бинарник движка impeccable не скачивался, скрипты «живого режима» удалены: используются только правила.
+Для проверки сделаны `tools/journey.mjs` (кадры пути сердца на телефоне) и `tools/menu.mjs` (меню и нижняя панель).

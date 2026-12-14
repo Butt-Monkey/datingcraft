@@ -82,7 +82,7 @@ function voxelize({ w, h, d }) {
 }
 
 /* ---------- one view = one canvas ---------- */
-export function createView(stage, { sources, edgeFn = null, morphFn = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9, lazy = false }) {
+export function createView(stage, { sources, edgeFn = null, morphFn = null, follow = null, fit = .56, fitPhone = .74, onSelect = null, autoEvery = 0, lift = .9, lazy = false }) {
   const canvas = stage.querySelector('canvas');
   const grab = stage.querySelector('.grab') || stage;
   const ground = stage.querySelector('.ground');
@@ -133,7 +133,7 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
     lx = e.clientX; ly = e.clientY; lt = now; lastTouch = now; wake();
   });
   const end = (e) => { if (e.pointerId !== pointer) return; pointer = null; if (grab.hasPointerCapture(e.pointerId)) grab.releasePointerCapture(e.pointerId); };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => grab.addEventListener(t, end));
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => { grab.addEventListener(t, end); });
 
   function setInstance(i, x, y, z, s, c) {
     dummy.position.set(x, y, z); dummy.scale.setScalar(Math.max(.0001, s)); dummy.rotation.set(0, 0, 0);
@@ -142,7 +142,7 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
   function showStatic(k) {
     const L = items[k].list;
     mesh.count = L.length;
-    L.forEach((v, i) => setInstance(i, v.x, v.y, 0, v.s, v.c));
+    L.forEach((v, i) => { setInstance(i, v.x, v.y, 0, v.s, v.c); });
     mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
   }
   // pair cubes top-to-bottom: the top of the heart becomes the petals, its tip becomes the stem
@@ -237,6 +237,7 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
       // the heart rebuilds itself into a poppy as you scroll, and back when you scroll up
       // damped, so a flick of the wheel still plays as one soft motion
       const goal = clamp(morphFn());
+      if (follow) follow(mNow);
       mNow += (goal - mNow) * (still ? 1 : 1 - Math.exp(-dt * .0045));
       if (Math.abs(goal - mNow) < 1e-4) mNow = goal;
       const m = mNow;
@@ -301,21 +302,50 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, fit 
   return { select: (n) => { lastTouch = performance.now(); select(n); }, next: () => { lastTouch = performance.now(); select(target + 1); }, prev: () => { lastTouch = performance.now(); select(target - 1); } };
 }
 
-/* ---------- hero: Minecraft heart → poppy on scroll ---------- */
+/* ---------- hero: Minecraft heart → poppy on scroll ----------
+   Компьютер: сцена липнет справа от текста, сердце собирается в мак к «Как попасть».
+   Телефон: объект плывёт вместе с прокруткой из середины первого экрана к месту над «Как попасть»
+   (.land), уменьшается и по пути пересобирается в мак — фон, который сопровождает спуск по сайту. */
 const heroStage = document.getElementById('stage');
 if (heroStage) {
   const join = document.querySelector('.join');
-  const hero = document.querySelector('.hero');
+  const journey = document.querySelector('.journey');
+  const slot = document.querySelector('.art-space');
+  const land = document.querySelector('.land');
+  let A = null, B = null, endY = 1, lastT = '';
+  const docBox = (el) => { const r = el.getBoundingClientRect(), j = journey.getBoundingClientRect(); return { x: r.left - j.left + r.width / 2, y: r.top - j.top + r.height / 2, h: r.height, top: r.top + scrollY }; };
+  const measure = () => {
+    if (!phone.matches || !slot || !land || !journey) { A = B = null; heroStage.style.transform = ''; return; }
+    A = docBox(slot); B = docBox(land);
+    A.s = Math.min(A.h * .9, slot.getBoundingClientRect().width * .8);
+    A.w = heroStage.offsetWidth; A.hh = heroStage.offsetHeight; lastT = '';
+    endY = Math.max(1, B.top + B.h / 2 - innerHeight * .42);
+  };
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  phone.addEventListener('change', measure);
+  if (document.readyState === "complete") requestAnimationFrame(measure);
   createView(heroStage, {
     sources: ['assets/mc/heart_tex.png', 'assets/mc/poppy.png'],
+    fitPhone: .8,
     morphFn: () => {
-      if (phone.matches) {
-        const slot = document.querySelector('.art-space');
-        const end = slot ? slot.getBoundingClientRect().top + scrollY + slot.offsetHeight * .45 : innerHeight * .6;
-        return scrollY / Math.max(1, end);
-      }
+      if (A) return scrollY / endY;
       const end = join ? join.offsetTop - 72 : innerHeight;
       return scrollY / Math.max(1, end);
+    },
+    follow: (m) => {
+      if (!A) return;
+      const t = smooth(clamp(m));
+      const w = A.w, h = A.hh, obj = h * .8;
+      // по горизонтали уходит вправо раньше, чем опускается: так меньше перекрывает текст
+      // и быстро уменьшается: к середине пути уже почти размером с мак
+      const tx = 1 - Math.pow(1 - clamp(m * 1.4), 3);
+      const ts = 1 - Math.pow(1 - clamp(m * 1.2), 2.4);
+      const x = A.x + (B.x - A.x) * tx, y = A.y + (B.y - A.y) * t;
+      const size = A.s + (B.h - A.s) * ts;
+      const tr = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0) scale(${(size / obj).toFixed(3)})`;
+      if (tr !== lastT) { lastT = tr; heroStage.style.transform = tr; }
     },
   });
 }

@@ -25,30 +25,62 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12141840">
+<link rel="stylesheet" href="assets/site.css?v=7266124">
 </head>
 <body class="inner">
+<!--@top-->
 <a class="skip" href="#main">К содержимому</a>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
-  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
-  <symbol id="i-go" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-dc" viewBox="0 0 71 55"><path d="M60.1 4.9A58.5 58.5 0 0 0 45.6.4a40.8 40.8 0 0 0-2 3.8 54 54 0 0 0-16.2 0A37.4 37.4 0 0 0 25.5.4 58.4 58.4 0 0 0 10.9 4.9C1.6 18.7-1 32.2.3 45.5a58.8 58.8 0 0 0 17.8 9 42 42 0 0 0 3.6-5.9 38.7 38.7 0 0 1-5.6-2.7l1.4-1.1a42 42 0 0 0 35.9 0l1.4 1.1a36.3 36.3 0 0 1-5.6 2.7 47.2 47.2 0 0 0 3.6 5.9 58.6 58.6 0 0 0 17.8-9c1.5-15.3-2.5-28.7-10.5-40.6ZM23.7 37.4c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Z"/></symbol>
+  <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.4 4.3 2.9 11.4c-1 .4-1 1.6 0 1.9l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.5c.2-.9-.6-1.6-1.5-1.3ZM9.6 14.5l8.6-7.6-6.9 8.8-.3 3-1.4-4.2Z"/></symbol>
 </svg>
-<header class="top solid">
+<header class="top solid" id="top">
   <div class="wrap">
     <a class="logo" href="./" aria-label="Dating Craft, на главную"><span class="beat"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
-    <a class="btn btn-line btn-sm" href="status.html">Статус заявки</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="./#join">Как попасть</a>
+      <a href="map.html">Карта</a>
+      <a href="packs.html">Сборки</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <a class="btn btn-line btn-sm top-cta" href="status.html">Статус заявки</a>
+    <button class="menu-btn" type="button" aria-label="Открыть меню" aria-controls="mmenu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
-
+<nav class="mmenu" id="mmenu" aria-label="Меню" inert>
+  <div class="mmenu-in">
+    <ul class="mm-main">
+      <li><a href="./#join">Как попасть</a></li>
+      <li><a href="map.html">Живая карта</a></li>
+      <li><a href="packs.html">Сборки модов</a></li>
+      <li><a href="faq.html">Вопросы</a></li>
+      <li><a href="status.html">Статус заявки</a></li>
+    </ul>
+    <ul class="mm-soc">
+      <li><a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener"><svg class="ico dc" aria-hidden="true"><use href="#i-dc"/></svg>Discord</a></li>
+      <li><a href="https://t.me/datingcraft" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg>Telegram</a></li>
+    </ul>
+    <div class="mm-foot">
+      <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="ip-l">Адрес сервера</span><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      <a class="btn btn-main" href="apply.html">Подать заявку <svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+  </div>
+</nav>
+<!--/@top-->
 <main class="apply" id="main">
   <div class="wrap narrow">
 
     <form id="apply" novalidate action="apply.html" method="get">
-      <p class="label in-1">Заявка в мир выживания</p>
-      <h1 class="in-2">Расскажи<br>о себе</h1>
-      <p class="lead in-3">Три коротких шага. Модераторы читают каждую заявку, ответ придёт в Discord и сюда, на сайт. Спавн открыт и без заявки.</p>
+      <h1 class="in-1">Расскажи<br>о себе</h1>
+      <p class="lead in-2">Анкета в мир выживания, три коротких шага. Модераторы читают каждую заявку, ответ придёт в Discord и сюда, на сайт. Спавн открыт и без заявки.</p>
 
       <noscript><p class="ferr">Для отправки нужен JavaScript. Без него напиши модераторам в <a href="https://discord.gg/dhGdzAnNj5">Discord</a>, канал заявок.</p></noscript>
 
@@ -122,7 +154,6 @@
     <!-- заявка ушла -->
     <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-h">
       <img class="px heart" src="assets/mc/heart.svg" width="54" height="54" alt="">
-      <p class="label">Заявка отправлена</p>
       <h1 id="done-h">Ждём тебя,<br><span class="rose" id="doneNick">друг</span></h1>
       <p class="lead">Модераторы ответят в Discord, обычно в течение дня. Ответ появится и здесь, по коду.</p>
       <div class="codebox">
@@ -140,9 +171,8 @@
     <!-- связи нет: заявка ждёт в исходящих -->
     <section class="done" id="wait" hidden tabindex="-1" aria-labelledby="wait-h">
       <img class="px heart" src="assets/mc/heart_empty.svg" width="54" height="54" alt="">
-      <p class="label">Связи нет, но заявка не потеряется</p>
       <h1 id="wait-h">Отправим,<br>как только сможем</h1>
-      <p class="lead">Заявка сохранена на этом устройстве. Она уйдёт сама, когда появится интернет, или когда ты снова откроешь сайт. Можно не ждать: включи или выключи VPN и нажми кнопку.</p>
+      <p class="lead">Связи нет, но заявка не потеряется: она сохранена на этом устройстве. Она уйдёт сама, когда появится интернет, или когда ты снова откроешь сайт. Можно не ждать: включи или выключи VPN и нажми кнопку.</p>
       <div class="codebox">
         <span class="codebox-l">Код заявки</span>
         <button class="code" type="button" id="waitCode" data-copy="" aria-label="Скопировать код заявки"><span class="v">DC-XXXXX-XXXXX</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
@@ -153,19 +183,45 @@
   </div>
 </main>
 
+<!--@foot-->
 <footer class="foot">
-  <div class="wrap foot-bottom">
-    <span>Dating Craft, 2026</span>
-    <a href="status.html">Статус заявки</a>
-    <a href="faq.html">Вопросы</a>
-    <a href="privacy.html">Данные</a>
-    <span class="sp">Не связан с Mojang и Microsoft</span>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" href="./"><span class="beat"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
+        <p>Minecraft-сервер знакомств. Java 1.21.11 и новее.</p>
+        <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      </div>
+      <nav class="foot-cols" aria-label="Подвал">
+        <div><h2>Сервер</h2><ul>
+          <li><a href="./#join">Как попасть</a></li>
+          <li><a href="map.html">Живая карта</a></li>
+          <li><a href="packs.html">Сборки модов</a></li>
+        </ul></div>
+        <div><h2>Заявка</h2><ul>
+          <li><a href="apply.html" aria-current="page">Подать заявку</a></li>
+          <li><a href="status.html">Статус заявки</a></li>
+          <li><a href="faq.html">Вопросы</a></li>
+        </ul></div>
+        <div><h2>Общение</h2><ul>
+          <li><a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a></li>
+          <li><a href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram</a></li>
+        </ul></div>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Dating Craft</span>
+      <a href="privacy.html">Твои данные</a>
+      <span class="sp">Не связан с Mojang и Microsoft</span>
+    </div>
   </div>
 </footer>
+<!--/@foot-->
 
+<!--@dock--><!--/@dock-->
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="assets/site.js?v=12141840"></script>
-<script src="assets/dc.js?v=12141840"></script>
-<script src="assets/apply.js?v=12141840"></script>
+<script src="assets/site.js?v=7266124"></script>
+<script src="assets/dc.js?v=7266124"></script>
+<script src="assets/apply.js?v=7266124"></script>
 </body>
 </html>

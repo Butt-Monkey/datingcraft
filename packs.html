@@ -25,22 +25,60 @@
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://datingcraft.ru/packs.html">
 <link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12141840">
+<link rel="stylesheet" href="assets/site.css?v=7266124">
 </head>
 <body class="packs-page">
+<!--@top-->
 <a class="skip" href="#main">К содержимому</a>
-<header class="top solid">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-dc" viewBox="0 0 71 55"><path d="M60.1 4.9A58.5 58.5 0 0 0 45.6.4a40.8 40.8 0 0 0-2 3.8 54 54 0 0 0-16.2 0A37.4 37.4 0 0 0 25.5.4 58.4 58.4 0 0 0 10.9 4.9C1.6 18.7-1 32.2.3 45.5a58.8 58.8 0 0 0 17.8 9 42 42 0 0 0 3.6-5.9 38.7 38.7 0 0 1-5.6-2.7l1.4-1.1a42 42 0 0 0 35.9 0l1.4 1.1a36.3 36.3 0 0 1-5.6 2.7 47.2 47.2 0 0 0 3.6 5.9 58.6 58.6 0 0 0 17.8-9c1.5-15.3-2.5-28.7-10.5-40.6ZM23.7 37.4c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Z"/></symbol>
+  <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.4 4.3 2.9 11.4c-1 .4-1 1.6 0 1.9l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.5c.2-.9-.6-1.6-1.5-1.3ZM9.6 14.5l8.6-7.6-6.9 8.8-.3 3-1.4-4.2Z"/></symbol>
+</svg>
+<header class="top solid" id="top">
   <div class="wrap">
     <a class="logo" href="./" aria-label="Dating Craft, на главную"><span class="beat"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
-    <a class="btn btn-main btn-sm" href="apply.html">Подать заявку</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="./#join">Как попасть</a>
+      <a href="map.html">Карта</a>
+      <a href="packs.html" aria-current="page">Сборки</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <a class="btn btn-main btn-sm top-cta" href="apply.html">Подать заявку</a>
+    <button class="menu-btn" type="button" aria-label="Открыть меню" aria-controls="mmenu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
-
+<nav class="mmenu" id="mmenu" aria-label="Меню" inert>
+  <div class="mmenu-in">
+    <ul class="mm-main">
+      <li><a href="./#join">Как попасть</a></li>
+      <li><a href="map.html">Живая карта</a></li>
+      <li><a href="packs.html" aria-current="page">Сборки модов</a></li>
+      <li><a href="faq.html">Вопросы</a></li>
+      <li><a href="status.html">Статус заявки</a></li>
+    </ul>
+    <ul class="mm-soc">
+      <li><a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener"><svg class="ico dc" aria-hidden="true"><use href="#i-dc"/></svg>Discord</a></li>
+      <li><a href="https://t.me/datingcraft" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg>Telegram</a></li>
+    </ul>
+    <div class="mm-foot">
+      <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="ip-l">Адрес сервера</span><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      <a class="btn btn-main" href="apply.html">Подать заявку <svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+  </div>
+</nav>
+<!--/@top-->
 <main id="main">
   <div class="wrap">
-    <div class="label in-1">Minecraft 1.21.11, Fabric</div>
-    <h1 class="in-2 page-h1">Сборки<br>для сервера</h1>
-    <p class="lead in-3">Играть можно и без модов. Голосовой чат очень советуем: на сервере говорят вслух, рядом с теми, кто рядом в игре.</p>
+    <h1 class="in-1 page-h1">Сборки<br>для сервера</h1>
+    <p class="lead in-2">Для Minecraft 1.21.11 на Fabric. Играть можно и без модов. Голосовой чат очень советуем: на сервере говорят вслух, рядом с теми, кто рядом в игре.</p>
 
     <div class="pk in-4">
       <div class="pk-row">
@@ -77,8 +115,7 @@
     </div>
 
     <section class="how" id="install">
-      <div class="label">Установка</div>
-      <h2>Четыре шага</h2>
+      <h2>Как поставить сборку</h2>
       <ol class="steps">
         <li><span class="n">1</span><div><h3>Запусти Fabric 1.21.11</h3><p>В лаунчере выбери «Fabric 1.21.11» и нажми «Играть» один раз. В официальном лаунчере сначала поставь <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener">Fabric Installer</a>, версия 1.21.11.</p></div></li>
         <li><span class="n">2</span><div><h3>Открой папку игры</h3><p>Настройки → Наборы ресурсов → Папка с наборами. Поднимись на одну папку вверх: <kbd>Alt</kbd> + <kbd>↑</kbd>.</p></div></li>
@@ -90,17 +127,42 @@
   </div>
 </main>
 
+<!--@foot-->
 <footer class="foot">
-  <div class="wrap foot-bottom">
-    <span>Dating Craft, 2026</span>
-    <span>Адрес сервера: datingcraft.ru</span>
-    <a href="status.html">Статус заявки</a>
-    <a href="faq.html">Вопросы</a>
-    <a href="privacy.html">Данные</a>
-    <a href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram-канал</a>
-    <span class="sp">Не связан с Mojang и Microsoft</span>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" href="./"><span class="beat"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
+        <p>Minecraft-сервер знакомств. Java 1.21.11 и новее.</p>
+        <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      </div>
+      <nav class="foot-cols" aria-label="Подвал">
+        <div><h2>Сервер</h2><ul>
+          <li><a href="./#join">Как попасть</a></li>
+          <li><a href="map.html">Живая карта</a></li>
+          <li><a href="packs.html" aria-current="page">Сборки модов</a></li>
+        </ul></div>
+        <div><h2>Заявка</h2><ul>
+          <li><a href="apply.html">Подать заявку</a></li>
+          <li><a href="status.html">Статус заявки</a></li>
+          <li><a href="faq.html">Вопросы</a></li>
+        </ul></div>
+        <div><h2>Общение</h2><ul>
+          <li><a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a></li>
+          <li><a href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram</a></li>
+        </ul></div>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Dating Craft</span>
+      <a href="privacy.html">Твои данные</a>
+      <span class="sp">Не связан с Mojang и Microsoft</span>
+    </div>
   </div>
 </footer>
-<script src="assets/site.js?v=12141840"></script>
+<!--/@foot-->
+<!--@dock--><!--/@dock-->
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="assets/site.js?v=7266124"></script>
 </body>
 </html>
