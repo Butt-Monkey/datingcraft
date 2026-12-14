@@ -14,13 +14,14 @@ const PAGES = ['', 'apply.html', 'status.html', 'packs.html', 'map.html', 'faq.h
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 let bad = 0;
 for (const [w, h] of [[390, 800], [1440, 900]]) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, bypassCSP: true });
   for (const p of PAGES) {
     const page = await ctx.newPage();
     const r = await page.goto(base + p, { waitUntil: 'load' }).catch(() => null);
     if (!r || (r.status() === 404 && p !== 'nope-404')) { console.log(`${w} ${p || 'index'}: нет страницы`); await page.close(); continue; }
     await page.waitForTimeout(500);
     await page.evaluate(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')));
+    await page.waitForTimeout(800);  // дождаться конца анимаций появления, иначе контраст считается по полупрозрачному
     await page.addScriptTag({ content: AXE });
     const res = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
     const v = res.violations;
