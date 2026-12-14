@@ -252,11 +252,11 @@ h1, h2, h3, p { margin: 0; }
 .final p { margin-top: 24px; color: var(--text-2); font-size: 18px; max-width: 420px; }
 .final .cta { margin-top: 40px; }
 
-.foot { border-top: 1px solid var(--line); padding: 48px 0 40px; font-size: 15px; color: var(--muted); }
+.foot { border-top: 1px solid var(--line); padding: 28px 0 32px; font-size: 15px; color: var(--muted); }
 .foot-top { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 32px; }
 .foot-top .logo { color: var(--text); margin-right: auto; }
 .foot-top a:not(.logo) { transition: color .16s; }
-.foot-bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
+.foot-bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
 .foot-bottom .sp { margin-left: auto; }
 .foot-bottom a { transition: color .16s; }
 @media (hover: hover) { .foot-bottom a:hover { color: var(--text); } }
