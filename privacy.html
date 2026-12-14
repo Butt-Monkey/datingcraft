@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://functions.yandexcloud.net https://*.workers.dev https://butt-monkey.github.io; frame-src https://*.workers.dev http://mc.datingcraft.ru:8187 http://mc.datingcraft.ru:8100; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Какие данные мы храним · Dating Craft</title>
+<meta name="description" content="Что Dating Craft хранит о тебе после заявки, где это лежит, кто видит и как всё удалить.">
+<link rel="canonical" href="https://datingcraft.ru/privacy.html">
+<meta name="theme-color" content="#141312">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dating Craft">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://datingcraft.ru/privacy.html">
+<meta property="og:title" content="Какие данные мы храним · Dating Craft">
+<meta property="og:description" content="Коротко и честно: что видят модераторы и как всё удалить.">
+<meta property="og:image" content="https://datingcraft.ru/assets/og/index.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icons/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/icons/favicon.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body class="inner">
+<a class="skip" href="#main">К содержимому</a>
+<header class="top solid">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Dating Craft, на главную"><span class="beat"><img class="px" src="assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
+    <a class="btn btn-main btn-sm" href="apply.html">Подать заявку</a>
+  </div>
+</header>
+
+<main class="apply" id="main">
+  <div class="wrap narrow">
+    <p class="label in-1">Без мелкого шрифта</p>
+    <h1 class="in-2">Твои данные</h1>
+    <p class="lead in-3">Мы храним только то, что нужно, чтобы ответить на заявку и пустить тебя в мир выживания.</p>
+
+    <div class="prose">
+      <h2>Что приходит с заявкой</h2>
+      <ul>
+        <li><b>Ник в Minecraft, возраст, имя в Discord</b> — чтобы найти тебя в игре и написать ответ.</li>
+        <li><b>Что ищешь, пара слов о себе, откуда узнал</b> — это читают модераторы, когда решают.</li>
+        <li><b>Код заявки</b> — по нему ты проверяешь статус. Он случайный и ничего о тебе не говорит.</li>
+      </ul>
+      <p>Почту, телефон, настоящее имя и пароли мы не спрашиваем и не храним.</p>
+
+      <h2>Кто это видит</h2>
+      <p>Карточка заявки появляется в закрытом канале модераторов в Discord. Больше её не видит никто. На сайте по коду видно только решение и комментарий модератора, и только тому, у кого есть код: статус хранится зашифрованным.</p>
+
+      <h2>Где это лежит</h2>
+      <p>Заявка проходит через облачную функцию (Яндекс Облако) и сохраняется в закрытом хранилище команды на GitHub и в Discord. На твоём устройстве остаются черновик анкеты и коды твоих заявок, чтобы ничего не потерялось. Их можно стереть, очистив данные сайта в браузере.</p>
+
+      <h2>Сколько хранится</h2>
+      <p>Пока ты играешь на сервере. Хочешь, чтобы мы удалили всё раньше, — просто попроси, причины объяснять не нужно.</p>
+
+      <h2>Как всё удалить</h2>
+      <p>Напиши модератору в <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a> или в <a href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram</a> и пришли код заявки или ник. Удалим карточку, статус и записи о тебе и ответим, что всё сделано.</p>
+
+      <h2>Сайт</h2>
+      <p>На сайте нет рекламы, счётчиков и чужих трекеров. Шрифты и картинки лежат на нашем сервере, а не у сторонних сервисов.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-bottom">
+    <span>Dating Craft, 2026</span>
+    <a href="status.html">Статус заявки</a>
+    <a href="faq.html">Вопросы</a>
+    <a href="https://t.me/datingcraft" target="_blank" rel="noopener">Telegram-канал</a>
+    <span class="sp">Не связан с Mojang и Microsoft</span>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="assets/site.js?v=1"></script>
+</body>
+</html>
