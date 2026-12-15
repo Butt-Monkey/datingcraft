@@ -123,7 +123,6 @@ def build(page):
     <div class="foot-top">
       <div class="foot-brand">
         <a class="logo" href="{home}"><span class="beat"><img class="px" src="{p}assets/mc/heart.svg" width="18" height="18" alt=""></span>Dating Craft</a>
-        <p>Minecraft-сервер знакомств.</p>
         <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="v">datingcraft.ru</span>{icon("copy")}</button>
       </div>
       <nav class="foot-cols" aria-label="Подвал">
@@ -131,6 +130,7 @@ def build(page):
           <li>{link("join", join, "Как попасть")}</li>
           <li>{link("map", f"{p}map.html", "Живая карта")}</li>
           <li>{link("packs", f"{p}packs.html", "Сборки модов")}</li>
+          <li>{link("faq", f"{p}faq.html", "Частые вопросы")}</li>
         </ul></div>
         <div><h2>Заявка</h2><ul>
           <li>{link("apply", f"{p}apply.html", "Подать заявку")}</li>
@@ -144,7 +144,6 @@ def build(page):
     </div>
     <div class="foot-bottom">
       <span>© 2026 Dating Craft</span>
-      {link("faq", f"{p}faq.html", "Вопросы")}
       <span class="sp">Не связан с Mojang и Microsoft</span>
     </div>
   </div>
