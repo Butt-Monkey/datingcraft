@@ -159,7 +159,7 @@ h1, h2, h3 { text-wrap: balance; }
 .top { position: fixed; inset: 0 0 auto; z-index: var(--z-top); height: 72px; display: flex; align-items: center; border-bottom: 1px solid transparent; transition: background-color var(--dur), border-color var(--dur); }
 .top.solid { background: rgba(20, 19, 18, .88); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-color: var(--line); }
 .top .wrap { display: flex; align-items: center; gap: var(--s-6); }
-.logo { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); margin-right: auto; font-size: 18px; color: var(--text-2); font-weight: 600; letter-spacing: -.015em; line-height: 1; transition: color var(--dur-fast); }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); margin-right: auto; font-size: 18px; font-weight: 600; letter-spacing: -.015em; line-height: 1; }
 .logo .beat { display: inline-grid; flex: none; width: 18px; height: 18px; transform-origin: 50% 55%; will-change: transform; animation: beat 1.07s infinite; }
 /* ~56 ударов в минуту: короткий толчок (тук), поменьше (тук), потом покой */
 @keyframes beat {
@@ -292,7 +292,6 @@ h1, h2, h3 { text-wrap: balance; }
   .btn:hover .ico-go { transform: translate(2px, -2px); }
   .btn:hover .ico-right { transform: translateX(3px); }
   .round:hover { background: var(--text); color: var(--bg); }
-  .logo:hover { color: var(--text); }
   .logo:hover .beat { animation-play-state: paused; }
   .logo:hover .px { transform: scale(1.2) rotate(-10deg); }
   .nav a:hover { color: var(--text); }
