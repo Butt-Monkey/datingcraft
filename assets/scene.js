@@ -237,9 +237,9 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, foll
       // the heart rebuilds itself into a poppy as you scroll, and back when you scroll up
       // damped, so a flick of the wheel still plays as one soft motion
       const goal = clamp(morphFn());
-      if (follow) follow(mNow);
       mNow += (goal - mNow) * (still ? 1 : 1 - Math.exp(-dt * .0045));
       if (Math.abs(goal - mNow) < 1e-4) mNow = goal;
+      if (follow) follow(mNow);
       const m = mNow;
       index = m < .5 ? 0 : 1;
       if (Math.abs(m - lastM) > 1e-5) {
@@ -304,8 +304,7 @@ export function createView(stage, { sources, edgeFn = null, morphFn = null, foll
 
 /* ---------- hero: Minecraft heart → poppy on scroll ----------
    Компьютер: сцена липнет справа от текста, сердце собирается в мак к «Как попасть».
-   Телефон: объект плывёт вместе с прокруткой из середины первого экрана к месту над «Как попасть»
-   (.land), уменьшается и по пути пересобирается в мак — фон, который сопровождает спуск по сайту. */
+   Телефон: сердце сжимается в своей области, мак раскрывается над «Как попасть». */
 const heroStage = document.getElementById('stage');
 if (heroStage) {
   const join = document.querySelector('.join');
@@ -322,6 +321,7 @@ if (heroStage) {
     endY = Math.max(1, B.top + B.h / 2 - innerHeight * .42);
   };
   addEventListener('resize', measure);
+  if (slot && window.ResizeObserver) new ResizeObserver(measure).observe(slot);
   addEventListener('load', measure);
   if (document.fonts) document.fonts.ready.then(measure);
   phone.addEventListener('change', measure);
@@ -336,14 +336,11 @@ if (heroStage) {
     },
     follow: (m) => {
       if (!A) return;
-      const t = smooth(clamp(m));
+      // Collapse into the heart slot, then bloom above the steps. Neither crosses the copy.
       const w = A.w, h = A.hh, obj = h * .8;
-      // по горизонтали уходит вправо раньше, чем опускается: так меньше перекрывает текст
-      // и быстро уменьшается: к середине пути уже почти размером с мак
-      const tx = 1 - Math.pow(1 - clamp(m * 1.4), 3);
-      const ts = 1 - Math.pow(1 - clamp(m * 1.2), 2.4);
-      const x = A.x + (B.x - A.x) * tx, y = A.y + (B.y - A.y) * t;
-      const size = A.s + (B.h - A.s) * ts;
+      const slot = m < .5 ? A : B;
+      const x = slot.x, y = slot.y;
+      const size = m < .5 ? A.s * (1 - smooth(m * 2)) : B.h * smooth(m * 2 - 1);
       const tr = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0) scale(${(size / obj).toFixed(3)})`;
       if (tr !== lastT) { lastT = tr; heroStage.style.transform = tr; }
     },

@@ -25,8 +25,8 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="assets/fonts/onest-cyrillic-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/scene.js?v=12152052">
-<link rel="stylesheet" href="assets/site.css?v=12152052">
+<link rel="modulepreload" href="assets/scene.js?v=12191708">
+<link rel="stylesheet" href="assets/site.css?v=12191708">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://datingcraft.ru/#site", "name": "Dating Craft", "alternateName": ["DatingCraft", "Дейтинг Крафт", "Дейтинг крафт", "Датинг Крафт", "Dating Craft Minecraft", "Майнкрафт сервер знакомств"], "url": "https://datingcraft.ru/", "inLanguage": "ru", "publisher": {"@id": "https://datingcraft.ru/#org"}}, {"@type": "Organization", "@id": "https://datingcraft.ru/#org", "name": "Dating Craft", "alternateName": ["DatingCraft", "Дейтинг Крафт", "Дейтинг крафт", "Датинг Крафт"], "url": "https://datingcraft.ru/", "logo": "https://datingcraft.ru/assets/icons/icon-512.png", "sameAs": ["https://discord.gg/dhGdzAnNj5", "https://t.me/datingcraft"]}]}
 </script>
@@ -52,6 +52,7 @@
       <a href="#join">Как попасть</a>
       <a href="map.html">Карта</a>
       <a href="packs.html">Сборки</a>
+      <a href="faq.html">Вопросы</a>
       <a href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener">Discord</a>
     </nav>
     <a class="btn btn-main btn-sm top-cta" href="apply.html">Подать заявку</a>
@@ -64,6 +65,7 @@
       <li><a href="#join">Как попасть</a></li>
       <li><a href="map.html">Живая карта</a></li>
       <li><a href="packs.html">Сборки модов</a></li>
+      <li><a href="faq.html">Частые вопросы</a></li>
       <li><a href="status.html">Статус заявки</a></li>
     </ul>
     <ul class="mm-soc">
@@ -82,12 +84,13 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-core">
       <div class="intro">
+        <p class="edition in-1"><img class="px" src="assets/mc/campfire.png" width="24" height="24" alt="">Minecraft Java 1.21.11</p>
         <h1 id="hero-title" class="in-1"><span>Dating</span> <span>Craft</span></h1>
         <div class="art-space" aria-hidden="true"></div>
-        <p class="lead in-2">Новые друзья, своя компания или любовь. Minecraft&#8209;сервер, написанный с&nbsp;нуля вокруг знакомств: своё меню и свои механики.</p>
+        <p class="lead in-2">Найди друзей, компанию для выживания или того, с кем захочется построить дом.</p>
         <div class="cta in-3">
-          <a class="btn btn-main" href="apply.html">Подать заявку <svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg></a>
-          <a class="btn btn-line" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener"><svg class="dc" aria-hidden="true"><use href="#i-dc"/></svg>Discord</a>
+          <a class="btn btn-main" href="apply.html">Заявка на выживание <svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg></a>
+          <a class="spawn-link" href="#join">На спавн без заявки</a>
         </div>
       </div>
     </div>
@@ -99,32 +102,32 @@
         <div class="land" aria-hidden="true"></div>
         <div class="sec-head">
           <h2 id="join-title">Как попасть</h2>
-          <p>Спавн открыт всем и без заявки. В мир выживания пускаем после короткой анкеты.</p>
+          <p>Чтобы осмотреть остров и познакомиться с игроками, достаточно добавить сервер в Minecraft.</p>
         </div>
         <ol class="steps">
           <li>
             <span class="n">1</span>
             <div class="step-t">
-              <h3>Подай заявку</h3>
+              <h3>Зайди на спавн</h3>
+              <p>Java 1.21.11, подойдёт любой лаунчер. Скопируй адрес и добавь сервер в «Сетевой игре».</p>
+            </div>
+            <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div class="step-t">
+              <h3>Подай заявку в выживание</h3>
               <p>Пара слов о себе. Модераторы читают каждую и отвечают в течение суток.</p>
             </div>
             <a class="btn btn-main btn-sm" href="apply.html">Заявка <svg class="ico ico-right" aria-hidden="true"><use href="#i-right"/></svg></a>
           </li>
           <li>
-            <span class="n">2</span>
-            <div class="step-t">
-              <h3>Зайди в Discord</h3>
-              <p>Туда придёт ответ на заявку. Там же новости и вечера сервера.</p>
-            </div>
-            <a class="btn btn-line btn-sm" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener"><svg class="dc" aria-hidden="true"><use href="#i-dc"/></svg>Discord</a>
-          </li>
-          <li>
             <span class="n">3</span>
             <div class="step-t">
-              <h3>Заходи в игру</h3>
-              <p>Java 1.21.11, подойдёт любой лаунчер. Скопируй адрес и добавь сервер в «Сетевой игре».</p>
+              <h3>Проверь ответ</h3>
+              <p>Ответ придёт в Discord. Можно также <a href="status.html">проверить статус на сайте</a>.</p>
             </div>
-            <button class="ip" type="button" data-copy="datingcraft.ru" aria-label="Скопировать адрес сервера datingcraft.ru"><span class="v">datingcraft.ru</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+            <a class="btn btn-line btn-sm" href="https://discord.gg/dhGdzAnNj5" target="_blank" rel="noopener"><svg class="dc" aria-hidden="true"><use href="#i-dc"/></svg>Discord</a>
           </li>
         </ol>
       </div>
@@ -239,7 +242,7 @@
 <!--/@dock-->
 
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="assets/site.js?v=12152052"></script>
-<script type="module" src="assets/scene.js?v=12152052"></script>
+<script src="assets/site.js?v=12191708"></script>
+<script type="module" src="assets/scene.js?v=12191708"></script>
 </body>
 </html>

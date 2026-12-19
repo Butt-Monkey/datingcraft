@@ -55,6 +55,7 @@ def build(page):
         link("join", join, "Как попасть"),
         link("map", f"{p}map.html", "Карта"),
         link("packs", f"{p}packs.html", "Сборки"),
+        link("faq", f"{p}faq.html", "Вопросы"),
         link("dc", DISCORD, "Discord", ext),
     ])
     if cta == "status":
@@ -99,6 +100,7 @@ def build(page):
       <li>{link("join", join, "Как попасть")}</li>
       <li>{link("map", f"{p}map.html", "Живая карта")}</li>
       <li>{link("packs", f"{p}packs.html", "Сборки модов")}</li>
+      <li>{link("faq", f"{p}faq.html", "Частые вопросы")}</li>
       <li>{link("status", f"{p}status.html", "Статус заявки")}</li>
     </ul>
     <ul class="mm-soc">
